@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Heart, MessageCircle, Plus, Menu, X, Package, Wrench, Newspaper, User,
+  Bell, Heart, MessageCircle, Plus, Menu, X, Package, Wrench, Newspaper, User,
   LayoutGrid, LogOut, Settings, Home,
 } from 'lucide-react'
 import Logo from './Logo'
@@ -10,6 +10,7 @@ import Avatar from '../ui/Avatar'
 import Button from '../ui/Button'
 import { useAuth } from '../../context/AuthContext'
 import { useUnreadMessages } from '../../hooks/useUnreadMessages'
+import { useUnreadNotifications } from '../../hooks/useUnreadNotifications'
 import './Header.css'
 
 const NAV = [
@@ -228,6 +229,7 @@ function TabBar({ user, unread }) {
 export default function Header() {
   const { user, checking, logout } = useAuth()
   const unread = useUnreadMessages()
+  const notifications = useUnreadNotifications()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -259,6 +261,7 @@ export default function Header() {
           </div>
 
           <div className="header-actions">
+            {user && <IconLink to="/notifications" label="Уведомления" icon={Bell} count={notifications} />}
             {user && <IconLink to="/favorites" label="Избранное" icon={Heart} />}
             {user && (
               <span className="header-desktop-only">
