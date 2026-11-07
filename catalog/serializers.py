@@ -1,3 +1,4 @@
+from django.utils import timezone
 from rest_framework import serializers
 from .models import Category, ListingComment, Service, Product
 
@@ -73,6 +74,14 @@ class ServiceSerializer(CatalogItemSerializer):
 class ProductSerializer(CatalogItemSerializer):
     class Meta(CatalogItemSerializer.Meta):
         model = Product
+        fields = CatalogItemSerializer.Meta.fields + ['is_sold', 'sold_at']
+        read_only_fields = CatalogItemSerializer.Meta.read_only_fields + ['sold_at']
+
+    def update(self, instance, validated_data):
+        # Отметили «продано» — запоминаем когда; вернули в продажу — дату убираем
+        if 'is_sold' in validated_data and validated_data['is_sold'] != instance.is_sold:
+            instance.sold_at = timezone.now() if validated_data['is_sold'] else None
+        return super().update(instance, validated_data)
 
 
 class ListingCommentSerializer(serializers.ModelSerializer):

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Eye, Pencil, Plus } from 'lucide-react'
+import { BadgeCheck, Eye, Pencil, Plus, RotateCcw } from 'lucide-react'
 import Button from '../components/ui/Button'
 import ConfirmButton from '../components/ui/ConfirmButton'
 import Photo from '../components/ui/Photo'
@@ -14,12 +14,13 @@ import { errorMessage } from '../utils/errors'
 import { formatDate, formatPrice } from '../utils/format'
 
 const TABS = {
-  products: { label: 'Товары', api: productsApi, path: '/products', filter: 'owner', empty: 'Товаров пока нет' },
+  // include_sold — свои проданные товары тоже показываем
+  products: { label: 'Товары', api: productsApi, path: '/products', filter: 'owner', extra: { include_sold: 1 }, empty: 'Товаров пока нет' },
   services: { label: 'Услуги', api: servicesApi, path: '/services', filter: 'owner', empty: 'Услуг пока нет' },
   posts: { label: 'Публикации', api: postsApi, path: '/posts', filter: 'author', empty: 'Публикаций пока нет' },
 }
 
-function MyItem({ item, tab, onDeleted }) {
+function MyItem({ item, tab, onDeleted, onChanged }) {
   const toast = useToast()
   const price = formatPrice(item.price)
 
@@ -33,13 +34,24 @@ function MyItem({ item, tab, onDeleted }) {
     }
   }
 
+  async function toggleSold() {
+    try {
+      const updated = await tab.api.update(item.id, { is_sold: !item.is_sold })
+      onChanged(updated)
+      toast.success(updated.is_sold ? 'Отмечено как проданное' : 'Снова в продаже')
+    } catch (error) {
+      toast.error(errorMessage(error))
+    }
+  }
+
   return (
-    <div className="my-item">
+    <div className={`my-item ${item.is_sold ? 'is-sold' : ''}`}>
       <Photo src={item.image} alt="" ratio="1 / 1" />
       <div className="my-item-info">
         <Link to={`${tab.path}/${item.id}`}>{item.title}</Link>
         <div className="meta-row">
           {price && <span className="price" style={{ color: 'var(--ink)' }}>{price}</span>}
+          {item.is_sold && <span className="badge sold-badge-inline sold-badge">Продано</span>}
           {item.category_name && <span>{item.category_name}</span>}
           <span>{formatDate(item.created_at)}</span>
         </div>
@@ -49,6 +61,11 @@ function MyItem({ item, tab, onDeleted }) {
         <Button to={`${tab.path}/${item.id}/edit`} size="sm" icon={<Pencil size={16} />}>
           Изменить
         </Button>
+        {'is_sold' in item && (
+          <Button size="sm" icon={item.is_sold ? <RotateCcw size={16} /> : <BadgeCheck size={16} />} onClick={toggleSold}>
+            {item.is_sold ? 'В продажу' : 'Продано'}
+          </Button>
+        )}
         <ConfirmButton size="sm" onConfirm={remove} confirmText="Удалить?">
           Удалить
         </ConfirmButton>
@@ -66,7 +83,7 @@ export default function MyListingsPage() {
   const tab = TABS[tabId]
 
   const { data, loading, error, reload, setData } = useAsync(
-    () => tab.api.list({ [tab.filter]: user.id, page_size: 100 }),
+    () => tab.api.list({ [tab.filter]: user.id, page_size: 100, ...tab.extra }),
     [tabId, user.id]
   )
 
@@ -112,6 +129,7 @@ export default function MyListingsPage() {
               item={item}
               tab={tab}
               onDeleted={(id) => setData((page) => ({ ...page, count: page.count - 1, results: page.results.filter((x) => x.id !== id) }))}
+              onChanged={(updated) => setData((page) => ({ ...page, results: page.results.map((x) => (x.id === updated.id ? updated : x)) }))}
             />
           ))}
         </div>

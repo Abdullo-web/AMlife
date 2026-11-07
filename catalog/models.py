@@ -161,6 +161,10 @@ class Product(ImageEmbeddingModel):
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
+    # Продано: товар не виден в каталоге и поиске, но не удаляется
+    is_sold = models.BooleanField('продано', default=False)
+    sold_at = models.DateTimeField(null=True, blank=True, editable=False)
+
     # Не поле в базе: при удалении товара удаляются и записи в избранном
     favorites = GenericRelation('profiles.Favorite')
     # и лайки с комментариями
@@ -174,6 +178,8 @@ class Product(ImageEmbeddingModel):
             models.Index(fields=['category', '-created_at'], name='product_category_created_idx'),
             models.Index(fields=['owner', '-created_at'], name='product_owner_created_idx'),
             models.Index(fields=['price'], name='product_price_idx'),
+            # каталог: только не проданные, новые сверху
+            models.Index(fields=['is_sold', '-created_at'], name='product_sold_created_idx'),
         ]
 
     def __str__(self):

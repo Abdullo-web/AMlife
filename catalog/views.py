@@ -1,6 +1,6 @@
 from django.contrib.contenttypes.models import ContentType
 from django.db import IntegrityError
-from django.db.models import Count, ProtectedError
+from django.db.models import Count, ProtectedError, Q
 from rest_framework import mixins, viewsets, filters, status
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
@@ -33,7 +33,8 @@ class CategoryViewSet(CachedReadMixin, viewsets.ModelViewSet):
 
     def get_queryset(self):
         return Category.objects.annotate(
-            products_total=Count('products', distinct=True),
+            # проданные не считаем
+            products_total=Count('products', filter=Q(products__is_sold=False), distinct=True),
             services_total=Count('services', distinct=True),
         ).order_by('name')
 
@@ -92,6 +93,16 @@ class CatalogItemViewSet(CachedReadMixin, MultipartMixin, viewsets.ModelViewSet)
 
         if price_max is not None:
             queryset = queryset.filter(price__lte=price_max)
+
+        # Проданные товары в списках не показываем. Владельцу в «Моих объявлениях»
+        # сайт передаёт ?include_sold=1 (отдельный адрес — отдельный кеш).
+        # Карточка проданного товара по прямой ссылке открывается.
+        if (
+            hasattr(self.model, 'is_sold')
+            and self.action == 'list'
+            and self.request.query_params.get('include_sold') not in ('1', 'true')
+        ):
+            queryset = queryset.filter(is_sold=False)
 
         return queryset
 

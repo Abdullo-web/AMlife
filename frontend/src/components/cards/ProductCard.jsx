@@ -7,8 +7,9 @@ import './cards.css'
 
 export default function ProductCard({ product }) {
   return (
-    <Link to={`/products/${product.id}`} className="product-card">
+    <Link to={`/products/${product.id}`} className={`product-card ${product.is_sold ? 'is-sold' : ''}`}>
       <div className="product-card-media">
+        {product.is_sold && <span className="badge sold-badge">Продано</span>}
         <Photo src={product.image} alt={product.title} ratio="1 / 1" />
         <FavoriteButton type="product" id={product.id} className="card-fav" />
       </div>

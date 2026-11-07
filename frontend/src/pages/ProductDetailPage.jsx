@@ -1,5 +1,5 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { CalendarDays, ChevronRight, MapPin, MessageCircle, Pencil, Trash2 } from 'lucide-react'
+import { BadgeCheck, CalendarDays, ChevronRight, MapPin, MessageCircle, Pencil, RotateCcw, Trash2 } from 'lucide-react'
 import Photo from '../components/ui/Photo'
 import Button from '../components/ui/Button'
 import ConfirmButton from '../components/ui/ConfirmButton'
@@ -7,7 +7,7 @@ import FavoriteButton from '../components/cards/FavoriteButton'
 import ProductCard from '../components/cards/ProductCard'
 import SellerCard from '../components/SellerCard'
 import ListingSocial from '../components/ListingSocial'
-import { ErrorState, PageLoader } from '../components/ui/Feedback'
+import { Alert, ErrorState, PageLoader } from '../components/ui/Feedback'
 import { productsApi, profilesApi } from '../api'
 import { useAsync } from '../hooks/useAsync'
 import { useAuth } from '../context/AuthContext'
@@ -44,7 +44,7 @@ export default function ProductDetailPage() {
   const navigate = useNavigate()
   const { startChat, starting } = useStartChat()
 
-  const { data: product, loading, error, reload } = useAsync(() => productsApi.get(id), [id])
+  const { data: product, loading, error, reload, setData } = useAsync(() => productsApi.get(id), [id])
   const { data: seller } = useAsync(
     () => (product ? profilesApi.byUser(product.owner_id) : null),
     [product?.owner_id]
@@ -56,6 +56,16 @@ export default function ProductDetailPage() {
 
   const isOwner = user?.id === product.owner_id
   const canManage = isOwner || user?.is_staff
+
+  async function toggleSold() {
+    try {
+      const updated = await productsApi.update(product.id, { is_sold: !product.is_sold })
+      setData(updated)
+      toast.success(updated.is_sold ? 'Отмечено как проданное — товар скрыт из каталога' : 'Товар снова в продаже')
+    } catch (err) {
+      toast.error(errorMessage(err))
+    }
+  }
 
   async function remove() {
     try {
@@ -87,8 +97,10 @@ export default function ProductDetailPage() {
 
         <aside className="sticky">
           <div className="panel detail-summary">
+            {product.is_sold && <span className="badge sold-badge sold-badge-inline">Продано</span>}
             <h1>{product.title}</h1>
             <span className="price detail-price">{formatPrice(product.price)}</span>
+            {product.is_sold && !isOwner && <Alert type="warning">Этот товар уже продан.</Alert>}
 
             <div className="meta-row">
               <span>
@@ -103,6 +115,12 @@ export default function ProductDetailPage() {
               <div className="detail-owner-actions">
                 <Button to={`/products/${product.id}/edit`} variant="primary" icon={<Pencil size={18} />}>
                   Редактировать
+                </Button>
+                <Button
+                  icon={product.is_sold ? <RotateCcw size={18} /> : <BadgeCheck size={18} />}
+                  onClick={toggleSold}
+                >
+                  {product.is_sold ? 'Вернуть в продажу' : 'Отметить проданным'}
                 </Button>
                 <ConfirmButton onConfirm={remove}>
                   <Trash2 size={18} /> Удалить

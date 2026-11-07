@@ -244,9 +244,12 @@ def search_similar_images(uploaded_image, limit=20, object_type=None):
     objects = {}
     for object_type in {c[1] for c in candidates}:
         wanted = [pk for _, t, pk in candidates if t == object_type]
-        for obj in SEARCH_MODELS[object_type].objects.filter(
+        found = SEARCH_MODELS[object_type].objects.filter(
             id__in=wanted, embedding_status=ImageEmbeddingModel.EMBEDDING_READY
-        ):
+        )
+        if hasattr(SEARCH_MODELS[object_type], 'is_sold'):
+            found = found.filter(is_sold=False)  # проданное в поиске по фото не показываем
+        for obj in found:
             objects[(object_type, obj.id)] = obj
 
     results = []
