@@ -28,3 +28,15 @@ export function crudApi(path) {
     remove: (id) => api.delete(`/${path}/${id}/`),
   }
 }
+
+// Дополнительные фото товара или услуги (галерея)
+export function galleryApi(path) {
+  return {
+    addImages: (id, files) => {
+      const form = new FormData()
+      files.forEach((file) => form.append('images', file))
+      return data(api.post(`/${path}/${id}/images/`, form)) // -> [{ id, image }]
+    },
+    removeImage: (id, imageId) => api.delete(`/${path}/${id}/images/${imageId}/`),
+  }
+}

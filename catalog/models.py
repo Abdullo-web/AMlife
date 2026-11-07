@@ -123,6 +123,8 @@ class Service(ImageEmbeddingModel):
     # и лайки с комментариями
     likes = GenericRelation('catalog.ListingLike')
     comments = GenericRelation('catalog.ListingComment')
+    # дополнительные фото (галерея)
+    gallery = GenericRelation('catalog.ListingImage')
 
     class Meta:
         # Индексы под списки: новые сверху, фильтр по категории / владельцу, сортировка по цене
@@ -175,6 +177,8 @@ class Product(ImageEmbeddingModel):
     # и лайки с комментариями
     likes = GenericRelation('catalog.ListingLike')
     comments = GenericRelation('catalog.ListingComment')
+    # дополнительные фото (галерея)
+    gallery = GenericRelation('catalog.ListingImage')
 
     class Meta:
         # Индексы под списки: новые сверху, фильтр по категории / владельцу, сортировка по цене
@@ -225,3 +229,25 @@ class ListingComment(models.Model):
 
     def __str__(self):
         return f'{self.user} — {self.text[:30]}'
+
+
+MAX_EXTRA_IMAGES = 9  # плюс главное фото — всего до 10
+
+
+class ListingImage(models.Model):
+    """
+    Дополнительное фото товара или услуги (галерея).
+    Главное фото — поле image у самого объявления: оно на карточке и в поиске по фото.
+    """
+
+    content_type = models.ForeignKey('contenttypes.ContentType', on_delete=models.CASCADE)
+    object_id = models.PositiveBigIntegerField()
+    image = models.ImageField(upload_to='gallery/')
+    position = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['position', 'id']
+        indexes = [
+            models.Index(fields=['content_type', 'object_id', 'position'], name='listing_image_object_idx'),
+        ]

@@ -38,6 +38,15 @@ class CatalogItemSerializer(serializers.ModelSerializer):
     owner = serializers.ReadOnlyField(source='owner.username')
     owner_id = serializers.ReadOnlyField(source='owner.id')
     category_name = serializers.ReadOnlyField(source='category.name')
+    # Дополнительные фото: [{id, image}] (главное — в поле image)
+    images = serializers.SerializerMethodField()
+
+    def get_images(self, obj):
+        request = self.context.get('request')
+        return [
+            {'id': photo.id, 'image': request.build_absolute_uri(photo.image.url) if request else photo.image.url}
+            for photo in obj.gallery.all()
+        ]
 
     class Meta:
         fields = [
@@ -51,6 +60,7 @@ class CatalogItemSerializer(serializers.ModelSerializer):
             'price',
             'city',
             'image',
+            'images',
             'views_count',
             'created_at',
         ]

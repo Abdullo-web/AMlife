@@ -1,11 +1,11 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CalendarDays, ChevronRight, Eye, MapPin, MessageCircle, Pencil, Trash2 } from 'lucide-react'
-import Photo from '../components/ui/Photo'
 import Button from '../components/ui/Button'
 import ConfirmButton from '../components/ui/ConfirmButton'
 import FavoriteButton from '../components/cards/FavoriteButton'
 import ServiceCard from '../components/cards/ServiceCard'
 import SellerCard from '../components/SellerCard'
+import Gallery from '../components/Gallery'
 import ListingSocial from '../components/ListingSocial'
 import Reviews from '../components/Reviews'
 import { ErrorState, PageLoader } from '../components/ui/Feedback'
@@ -96,7 +96,7 @@ export default function ServiceDetailPage() {
             </div>
           </div>
 
-          {service.image && <Photo src={service.image} alt={service.title} ratio="16 / 10" className="detail-photo" eager />}
+          {service.image && <Gallery main={service.image} images={service.images} alt={service.title} ratio="16 / 10" />}
 
           <section className="section">
             <h2 className="detail-section-title">Об услуге</h2>

@@ -1,11 +1,11 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { BadgeCheck, CalendarDays, ChevronRight, Eye, MapPin, MessageCircle, Pencil, RotateCcw, Trash2 } from 'lucide-react'
-import Photo from '../components/ui/Photo'
 import Button from '../components/ui/Button'
 import ConfirmButton from '../components/ui/ConfirmButton'
 import FavoriteButton from '../components/cards/FavoriteButton'
 import ProductCard from '../components/cards/ProductCard'
 import SellerCard from '../components/SellerCard'
+import Gallery from '../components/Gallery'
 import ListingSocial from '../components/ListingSocial'
 import { Alert, ErrorState, PageLoader } from '../components/ui/Feedback'
 import { productsApi, profilesApi } from '../api'
@@ -89,7 +89,7 @@ export default function ProductDetailPage() {
 
       <div className="detail-layout">
         <div>
-          <Photo src={product.image} alt={product.title} ratio="1 / 1" className="detail-photo" eager />
+          <Gallery main={product.image} images={product.images} alt={product.title} ratio="1 / 1" />
           <section className="section">
             <h2 className="detail-section-title">Описание</h2>
             <p className="detail-description">{product.description}</p>

@@ -1,20 +1,23 @@
 from django.contrib.contenttypes.models import ContentType
 from django.db import IntegrityError
 from django.core.cache import cache
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Count, F, ProtectedError, Q
-from rest_framework import mixins, viewsets, filters, status
+from rest_framework import filters, mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.exceptions import PermissionDenied
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.throttling import BaseThrottle
+from drf_yasg import openapi
 from drf_yasg.utils import no_body, swagger_auto_schema
 
 from server.api_cache import CachedReadMixin
 from server.permissions import IsOwnerOrReadOnly, IsAdminOrReadOnly
 from server.swagger import MultipartMixin
-from server.validators import get_int_param, get_price_param
-from .models import Category, ListingComment, ListingLike, Service, Product
+from server.validators import get_int_param, get_price_param, validate_image_file
+from .models import MAX_EXTRA_IMAGES, Category, ListingComment, ListingImage, ListingLike, Service, Product
 from .serializers import CategorySerializer, ListingCommentSerializer, ServiceSerializer, ProductSerializer
 from .filters import (
     category_param,
@@ -75,7 +78,8 @@ class CatalogItemViewSet(CachedReadMixin, MultipartMixin, viewsets.ModelViewSet)
     ordering = ['-created_at']
 
     def get_queryset(self):
-        queryset = self.model.objects.select_related('owner', 'category')
+        # gallery — доп. фото одним запросом на всю страницу списка
+        queryset = self.model.objects.select_related('owner', 'category').prefetch_related('gallery')
 
         category = get_int_param(self.request, 'category')
         owner = get_int_param(self.request, 'owner')
@@ -129,6 +133,53 @@ class CatalogItemViewSet(CachedReadMixin, MultipartMixin, viewsets.ModelViewSet)
             raise PermissionDenied(self.create_error_message)
 
         serializer.save(owner=user)
+
+    # ----- Дополнительные фото (только владелец) -----
+
+    @swagger_auto_schema(
+        manual_parameters=[openapi.Parameter('images', openapi.IN_FORM, type=openapi.TYPE_FILE, description='Одно или несколько фото')],
+        responses={201: 'Список всех доп. фото'},
+    )
+    @action(detail=True, methods=['post'], url_path='images', parser_classes=[MultiPartParser, FormParser])
+    def add_images(self, request, pk=None):
+        """Добавить фото в галерею (поле images, можно несколько). Всего доп. фото — до 9."""
+        item = self.get_object()  # IsOwnerOrReadOnly: чужое — 403
+        files = request.FILES.getlist('images')
+        if not files:
+            return Response({'images': ['Выберите хотя бы одно фото.']}, status=status.HTTP_400_BAD_REQUEST)
+
+        content_type = ContentType.objects.get_for_model(item)
+        existing = ListingImage.objects.filter(content_type=content_type, object_id=item.pk)
+        if existing.count() + len(files) > MAX_EXTRA_IMAGES:
+            return Response(
+                {'images': [f'Не больше {MAX_EXTRA_IMAGES} дополнительных фото (уже {existing.count()}).']},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            # ImageField открывает файл через Pillow (не картинка — ошибка), затем размер и формат
+            files = [validate_image_file(serializers.ImageField().run_validation(file)) for file in files]
+        except serializers.ValidationError as error:
+            return Response({'images': error.detail}, status=status.HTTP_400_BAD_REQUEST)
+        except DjangoValidationError as error:  # Pillow не открыл файл — это не картинка
+            return Response({'images': list(error.messages)}, status=status.HTTP_400_BAD_REQUEST)
+
+        start = (existing.order_by('-position').values_list('position', flat=True).first() or 0) + 1
+        for offset, file in enumerate(files):
+            ListingImage.objects.create(content_type=content_type, object_id=item.pk, image=file, position=start + offset)
+
+        item = self.get_queryset().get(pk=item.pk)
+        return Response(self.get_serializer(item).data['images'], status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=['delete'], url_path=r'images/(?P<image_id>\d+)')
+    def delete_image(self, request, pk=None, image_id=None):
+        """Удалить одно доп. фото."""
+        item = self.get_object()
+        deleted, _ = ListingImage.objects.filter(
+            pk=image_id, content_type=ContentType.objects.get_for_model(item), object_id=item.pk
+        ).delete()
+        if not deleted:
+            return Response({'detail': 'Фото не найдено.'}, status=status.HTTP_404_NOT_FOUND)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     # ----- Просмотры -----
 

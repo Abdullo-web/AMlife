@@ -860,3 +860,104 @@
 }
 
 .person-card small { color: var(--muted); }
+
+/* ----- Галерея объявления ----- */
+.gallery { display: flex; flex-direction: column; gap: var(--space-3); }
+.gallery-main { position: relative; }
+
+.gallery-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ink);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+}
+.gallery-arrow.is-prev { left: 12px; }
+.gallery-arrow.is-next { right: 12px; }
+
+.gallery-counter {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(23, 28, 46, 0.7);
+  color: #fff;
+  font-size: var(--text-sm);
+}
+
+.gallery-thumbs {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.gallery-thumb {
+  flex: 0 0 72px;
+  height: 72px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--surface-2);
+  cursor: pointer;
+  opacity: 0.7;
+}
+.gallery-thumb.is-active { border-color: var(--primary); opacity: 1; }
+.gallery-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ----- Выбор доп. фото в форме ----- */
+.gallery-input {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-2);
+}
+
+.gallery-input-item,
+.gallery-input-add {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.gallery-input-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gallery-input-item.is-new { outline: 2px dashed var(--primary); outline-offset: -2px; }
+
+.gallery-input-item button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(23, 28, 46, 0.75);
+  color: #fff;
+  cursor: pointer;
+}
+
+.gallery-input-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 1.5px dashed var(--line-strong);
+  background: var(--surface-2);
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.gallery-input-add:hover { border-color: var(--primary); color: var(--primary); }

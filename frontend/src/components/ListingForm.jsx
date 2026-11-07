@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import Button from './ui/Button'
 import Field from './ui/Field'
 import ImageInput from './ui/ImageInput'
+import GalleryInput from './ui/GalleryInput'
 import { Alert, ErrorState, PageLoader } from './ui/Feedback'
 import { categoriesApi } from '../api'
 import { useAsync } from '../hooks/useAsync'
@@ -32,6 +33,9 @@ export default function ListingForm({ kind }) {
     description: '',
   })
   const [image, setImage] = useState(null)
+  // Доп. фото: новые файлы отправим после сохранения, удалённые старые — сразу
+  const [extraFiles, setExtraFiles] = useState([])
+  const [extraCurrent, setExtraCurrent] = useState([])
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
 
@@ -39,6 +43,7 @@ export default function ListingForm({ kind }) {
     if (existing.data) {
       const { title, category, price, city, description } = existing.data
       setValues({ title, category: String(category), price: price ?? '', city, description })
+      setExtraCurrent(existing.data.images || [])
     }
   }, [existing.data])
 
@@ -88,6 +93,14 @@ export default function ListingForm({ kind }) {
     setSaving(true)
     try {
       const saved = isEdit ? await kind.api.update(id, payload) : await kind.api.create(payload)
+      if (extraFiles.length) {
+        try {
+          await kind.api.addImages(saved.id, extraFiles)
+        } catch (error) {
+          // Объявление уже сохранено — сообщаем, но не теряем его
+          toast.error(`Объявление сохранено, но доп. фото не загрузились: ${errorMessage(error)}`)
+        }
+      }
       toast.success(isEdit ? 'Изменения сохранены' : kind.createdText)
       navigate(`${kind.path}/${saved.id}`)
     } catch (error) {
@@ -108,6 +121,23 @@ export default function ListingForm({ kind }) {
             current={existing.data?.image}
             onChange={setImage}
             onError={(text) => setErrors({ ...errors, image: text })}
+          />
+        </Field>
+
+        <Field label="Ещё фото" hint="До 9 штук: с разных сторон, детали, комплектация" error={errors.images}>
+          <GalleryInput
+            current={extraCurrent}
+            files={extraFiles}
+            onFilesChange={setExtraFiles}
+            onError={(text) => setErrors({ ...errors, images: text })}
+            onRemoveCurrent={async (photo) => {
+              try {
+                await kind.api.removeImage(id, photo.id)
+                setExtraCurrent((list) => list.filter((item) => item.id !== photo.id))
+              } catch (error) {
+                toast.error(errorMessage(error))
+              }
+            }}
           />
         </Field>
       </section>

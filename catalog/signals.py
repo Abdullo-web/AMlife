@@ -6,7 +6,7 @@ from django.dispatch import receiver
 
 from server.api_cache import bump_version
 
-from .models import Category, Product, Service
+from .models import Category, ListingImage, Product, Service
 
 CATALOG = 'catalog'
 
@@ -33,3 +33,11 @@ def vectors_changed(sender, **kwargs):
     # Удалили объект или поменяли фото — поиск по фото перечитает векторы
     from .image_search import bump_vectors
     bump_vectors()
+
+
+@receiver([post_save, post_delete], sender=ListingImage)
+def gallery_changed(sender, instance, **kwargs):
+    # Доп. фото в ответе карточки — сбрасываем кеш каталога
+    bump_version(CATALOG)
+    if kwargs.get('signal') is post_delete and instance.image:
+        instance.image.storage.delete(instance.image.name)  # файл с диска тоже

@@ -28,7 +28,7 @@ from django.utils import timezone
 from PIL import Image, ImageDraw, ImageFont
 
 from accounts.models import User
-from catalog.models import Category, ListingComment, ListingLike, Product, Service
+from catalog.models import Category, ListingComment, ListingImage, ListingLike, Product, Service
 from chat.models import Conversation
 from posts.models import Comment, Like, Post
 from profiles.models import Favorite, Follow, Review
@@ -322,6 +322,16 @@ def add_listing_social(users, listings, rnd):
                                               text=rnd.choice(['Да, есть!', 'Напишите в чат — ответим', 'Да, конечно', 'Доставка бесплатно по городу']))
 
 
+def add_gallery(item, photos, rnd, key):
+    """1–3 дополнительных фото к объявлению (галерея)."""
+    content_type = ContentType.objects.get_for_model(item)
+    for n in range(rnd.randint(1, 3)):
+        ListingImage.objects.create(
+            content_type=content_type, object_id=item.id, position=n + 1,
+            image=photos.next(f'demo_{key}_g{item.id}_{n}', item.title),
+        )
+
+
 class Photos:
     """Фото темы по очереди; закончились — начинаем сначала."""
 
@@ -384,11 +394,13 @@ class Command(BaseCommand):
                         owner=user, category=category, title=title, description=text, price=price,
                         city=city, image=photos.next(f'demo_{key}_p{j}', title),
                     ))
+                    add_gallery(products[-1], photos, rnd, key)
                 for j, (title, price, text) in enumerate(theme_services[:n_services]):
                     services.append(Service.objects.create(
                         owner=user, category=category, title=title, description=text, price=price,
                         city=city, image=photos.next(f'demo_{key}_s{j}', title),
                     ))
+                    add_gallery(services[-1], photos, rnd, key)
                 for j, (title, text) in enumerate(theme_posts[:n_posts]):
                     posts.append(Post.objects.create(
                         author=user, title=title, description=text,
@@ -457,7 +469,7 @@ class Command(BaseCommand):
 
         # Файлы фото из media (папки товаров, услуг, постов, аватаров)
         removed = 0
-        for folder in ('products', 'services', 'posts', 'avatars'):
+        for folder in ('products', 'services', 'posts', 'avatars', 'gallery'):
             path = Path(settings.MEDIA_ROOT) / folder
             if path.is_dir():
                 for file in path.iterdir():
