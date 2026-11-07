@@ -8,6 +8,8 @@ from channels.db import database_sync_to_async
 from django.utils import timezone
 
 from . import presence
+from moderation.utils import BLOCKED_MESSAGE, is_blocked
+
 from .models import Conversation, Message, MAX_MESSAGE_LENGTH
 from .utils import group_name
 
@@ -125,6 +127,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
         if client_id is not None and (not isinstance(client_id, str) or len(client_id) > 64):
             await self.send_error('client_id должен быть строкой до 64 символов')
+            return
+
+        if await self.is_blocked_with_others():
+            await self.send_error(BLOCKED_MESSAGE)
             return
 
         message, created = await self.save_message(text, client_id)
@@ -246,6 +252,11 @@ class ChatConsumer(AsyncWebsocketConsumer):
             id=self.conversation_id,
             participants=self.user
         ).exists()
+
+    @database_sync_to_async
+    def is_blocked_with_others(self):
+        others = Conversation.objects.get(id=self.conversation_id).participants.exclude(id=self.user.id)
+        return any(is_blocked(self.user, other) for other in others)
 
     @database_sync_to_async
     def save_message(self, text, client_id):

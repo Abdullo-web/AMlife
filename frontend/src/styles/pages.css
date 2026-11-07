@@ -961,3 +961,10 @@
   cursor: pointer;
 }
 .gallery-input-add:hover { border-color: var(--primary); color: var(--primary); }
+
+.blocked-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}

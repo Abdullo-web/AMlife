@@ -106,6 +106,10 @@ class FollowSerializer(serializers.ModelSerializer):
                 'Вы уже подписаны на этого пользователя'
             )
 
+        from moderation.utils import is_blocked
+        if is_blocked(user, following):
+            raise serializers.ValidationError('Нельзя подписаться: один из вас заблокировал другого.')
+
         return attrs
 
 

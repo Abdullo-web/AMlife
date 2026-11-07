@@ -12,6 +12,7 @@ import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useStartChat } from '../hooks/useStartChat'
+import ReportButton from '../components/ReportButton'
 import { errorMessage, fieldErrors } from '../utils/errors'
 import { formatDate, plural, timeAgo } from '../utils/format'
 
@@ -193,6 +194,7 @@ export default function PostDetailPage() {
               Написать
             </Button>
           )}
+          {!isAuthor && <ReportButton type="post" id={post.id} />}
         </div>
 
         {post.image && <Photo src={post.image} alt={post.title} ratio="16 / 10" className="detail-photo" eager />}

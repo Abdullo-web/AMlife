@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { MapPin, MessageCircle, Pencil, Plus, Star, UserCheck, UserPlus } from 'lucide-react'
+import { Ban, MapPin, MessageCircle, Pencil, Plus, Star, UserCheck, UserPlus } from 'lucide-react'
 import Avatar from '../components/ui/Avatar'
 import Button from '../components/ui/Button'
 import ProductCard, { ProductCardSkeleton } from '../components/cards/ProductCard'
 import ServiceCard from '../components/cards/ServiceCard'
 import PostCard from '../components/cards/PostCard'
 import Reviews from '../components/Reviews'
+import ReportButton from '../components/ReportButton'
+import ConfirmButton from '../components/ui/ConfirmButton'
 import { EmptyState, ErrorState, PageLoader } from '../components/ui/Feedback'
 import { OrnamentField } from '../components/ui/Ornament'
 import { followsApi, postsApi, productsApi, profilesApi, servicesApi } from '../api'
@@ -14,6 +16,7 @@ import { useAsync } from '../hooks/useAsync'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { useStartChat } from '../hooks/useStartChat'
+import { useBlock } from '../hooks/useBlock'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { ACCOUNT_TYPES } from '../config'
 import { errorMessage } from '../utils/errors'
@@ -83,6 +86,7 @@ export default function ProfilePage() {
   )
   const isMe = Boolean(user && profile && user.id === profile.user)
   const follow = useFollow(profile, user)
+  const block = useBlock(profile && !isMe ? profile.user : null)
   useDocumentTitle(profile?.full_name)
 
   const defaultTab = profile?.account_type === 'master' ? 'services' : profile?.account_type === 'shop' ? 'products' : 'posts'
@@ -139,7 +143,7 @@ export default function ProfilePage() {
               <Button variant="primary" icon={<MessageCircle size={18} />} loading={starting} onClick={() => startChat(profile.user)}>
                 Написать
               </Button>
-              {user && (
+              {user && !block.blocked_by_me && !block.blocked_me && (
                 <Button
                   icon={follow.isFollowing ? <UserCheck size={18} /> : <UserPlus size={18} />}
                   loading={follow.busy}
@@ -149,6 +153,21 @@ export default function ProfilePage() {
                   {follow.isFollowing ? 'Вы подписаны' : 'Подписаться'}
                 </Button>
               )}
+              {user &&
+                (block.blocked_by_me ? (
+                  <Button icon={<Ban size={18} />} loading={block.busy} onClick={block.toggle}>
+                    Разблокировать
+                  </Button>
+                ) : (
+                  <ConfirmButton
+                    variant="ghost"
+                    onConfirm={async () => (await block.toggle()) && reload()}
+                    confirmText="Заблокировать? Он не сможет писать вам"
+                  >
+                    <Ban size={18} /> Заблокировать
+                  </ConfirmButton>
+                ))}
+              <ReportButton type="user" id={profile.user} size={null} />
             </>
           )}
         </div>

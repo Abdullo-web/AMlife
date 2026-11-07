@@ -357,3 +357,17 @@
 
 .composer-send:hover { background: var(--primary-hover); }
 .composer-send:disabled { opacity: 0.4; cursor: default; }
+
+/* Переписка недоступна из-за блокировки */
+.composer-blocked {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.thread-block { margin-left: auto; }

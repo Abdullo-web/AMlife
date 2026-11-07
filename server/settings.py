@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     "catalog",
     "posts",
     'chat',
+    'moderation',
     'channels',
     'server',  # только для команды manage.py check_services
 ]
@@ -98,6 +99,8 @@ REST_FRAMEWORK['DEFAULT_THROTTLE_RATES'] = {
     'image_search': os.getenv('THROTTLE_IMAGE_SEARCH', '20/min'),
     # «засчитать просмотр» при открытии карточки
     'views': os.getenv('THROTTLE_VIEWS', '120/min'),
+    # жалобы — на пользователя
+    'reports': os.getenv('THROTTLE_REPORTS', '30/hour'),
     # восстановление пароля: запрос SMS и ввод кода — на IP
     'password_reset': os.getenv('THROTTLE_PASSWORD_RESET', '5/min'),
     'password_reset_confirm': os.getenv('THROTTLE_PASSWORD_RESET_CONFIRM', '10/min'),

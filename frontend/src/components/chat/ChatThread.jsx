@@ -1,10 +1,11 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertCircle, ArrowLeft, Check, CheckCheck, Clock, SendHorizontal } from 'lucide-react'
+import { AlertCircle, ArrowLeft, Ban, Check, CheckCheck, Clock, SendHorizontal } from 'lucide-react'
 import Avatar from '../ui/Avatar'
 import Button from '../ui/Button'
 import { ErrorState, PageLoader } from '../ui/Feedback'
-import { chatApi, profilesApi } from '../../api'
+import { chatApi, moderationApi, profilesApi } from '../../api'
+import ConfirmButton from '../ui/ConfirmButton'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { useChatSocket } from '../../hooks/useChatSocket'
@@ -272,6 +273,19 @@ export default function ChatThread({ conversationId, onActivity }) {
 
   const name = other?.full_name || other?.username
 
+  async function setBlocked(block) {
+    try {
+      if (block) await moderationApi.block(other.id)
+      else await moderationApi.unblock(other.id)
+      setConversation((current) => ({ ...current, blocked: block || undefined, blocked_by_me: block }))
+      // Сервер пересчитает «blocked» с учётом блокировки с другой стороны
+      chatApi.conversation(conversationId).then(setConversation).catch(() => {})
+      toast.success(block ? 'Пользователь заблокирован' : 'Пользователь разблокирован')
+    } catch (err) {
+      toast.error(errorMessage(err))
+    }
+  }
+
   return (
     <section className="thread" aria-label={`Переписка с ${name}`}>
       <header className="thread-head">
@@ -285,10 +299,22 @@ export default function ChatThread({ conversationId, onActivity }) {
             <small className={typing ? 'is-typing' : ''}>{statusText(other, typing)}</small>
           </span>
         </Link>
-        {socket.status !== 'open' && (
+        {socket.status !== 'open' && !conversation.blocked && (
           <span className="thread-connection" role="status">
             {socket.status === 'connecting' ? 'Подключение…' : 'Нет связи, переподключаемся'}
           </span>
+        )}
+        {other && !conversation.blocked_by_me && (
+          <ConfirmButton
+            size="sm"
+            variant="ghost"
+            className="thread-block"
+            onConfirm={() => setBlocked(true)}
+            confirmText="Заблокировать?"
+            aria-label="Заблокировать пользователя"
+          >
+            <Ban size={16} />
+          </ConfirmButton>
         )}
       </header>
 
@@ -346,6 +372,20 @@ export default function ChatThread({ conversationId, onActivity }) {
         )}
       </div>
 
+      {conversation.blocked ? (
+        <div className="composer composer-blocked" role="status">
+          {conversation.blocked_by_me ? (
+            <>
+              <span>Вы заблокировали этого пользователя — переписка недоступна.</span>
+              <Button size="sm" onClick={() => setBlocked(false)}>
+                Разблокировать
+              </Button>
+            </>
+          ) : (
+            <span>Пользователь ограничил переписку с вами.</span>
+          )}
+        </div>
+      ) : (
       <form className="composer" onSubmit={send}>
         <label htmlFor="composer-text" className="visually-hidden">
           Сообщение
@@ -365,6 +405,7 @@ export default function ChatThread({ conversationId, onActivity }) {
           <SendHorizontal size={20} />
         </button>
       </form>
+      )}
     </section>
   )
 }

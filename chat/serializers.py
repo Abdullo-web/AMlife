@@ -19,6 +19,9 @@ class ConversationSerializer(serializers.ModelSerializer):
     participants_info = serializers.SerializerMethodField()
     last_message = serializers.SerializerMethodField()
     unread_count = serializers.SerializerMethodField()
+    # Блокировка с собеседником: blocked — писать нельзя, blocked_by_me — это я заблокировал
+    blocked = serializers.SerializerMethodField()
+    blocked_by_me = serializers.SerializerMethodField()
 
     class Meta:
         model = Conversation
@@ -29,6 +32,8 @@ class ConversationSerializer(serializers.ModelSerializer):
             'participants_info',
             'last_message',
             'unread_count',
+            'blocked',
+            'blocked_by_me',
             'created_at',
             'updated_at',
         ]
@@ -44,6 +49,25 @@ class ConversationSerializer(serializers.ModelSerializer):
 
     # participants загружены через prefetch_related в ConversationViewSet,
     # поэтому .all() здесь не делает новых запросов к базе
+
+    def _block_sets(self):
+        # ConversationViewSet кладёт блокировки в context одним запросом на весь список
+        if 'blocks' not in self.context:
+            from moderation.utils import block_relations
+            self.context['blocks'] = block_relations(self.context['request'].user)
+        return self.context['blocks']
+
+    def _others(self, obj):
+        me = self.context['request'].user.pk
+        return [user.pk for user in obj.participants.all() if user.pk != me]
+
+    def get_blocked(self, obj):
+        mine, me = self._block_sets()
+        return any(other in mine or other in me for other in self._others(obj))
+
+    def get_blocked_by_me(self, obj):
+        mine, _ = self._block_sets()
+        return any(other in mine for other in self._others(obj))
 
     def get_participants_names(self, obj):
         return [user.username for user in obj.participants.all()]

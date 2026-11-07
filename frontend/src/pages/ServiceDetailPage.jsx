@@ -7,6 +7,7 @@ import ServiceCard from '../components/cards/ServiceCard'
 import SellerCard from '../components/SellerCard'
 import Gallery from '../components/Gallery'
 import ListingSocial from '../components/ListingSocial'
+import ReportButton from '../components/ReportButton'
 import Reviews from '../components/Reviews'
 import { ErrorState, PageLoader } from '../components/ui/Feedback'
 import { profilesApi, servicesApi } from '../api'
@@ -140,6 +141,7 @@ export default function ServiceDetailPage() {
                   Связаться с мастером
                 </Button>
                 <FavoriteButton type="service" id={service.id} withText className="btn-lg" />
+                <ReportButton type="service" id={service.id} />
               </div>
             )}
 

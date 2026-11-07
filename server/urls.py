@@ -68,6 +68,7 @@ urlpatterns = [
     path('api/', include('catalog.urls')),
     path('api/', include('posts.urls')),
     path('api/chat/', include('chat.urls')),
+    path('api/', include('moderation.urls')),
     path("api/search/image/",ImageSearchView.as_view(),name="image-search"),
     path('swagger/', swagger_ui, name='schema-swagger-ui'),
     path('redoc/', redoc_ui, name='schema-redoc'),

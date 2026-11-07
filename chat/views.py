@@ -14,6 +14,8 @@ from drf_yasg.utils import swagger_auto_schema, no_body
 
 from server.validators import get_int_param
 from . import presence
+from moderation.utils import BLOCKED_MESSAGE, block_relations, is_blocked
+
 from .models import Conversation, Message
 from .serializers import ConversationSerializer, MessageSerializer
 from .utils import send_to_conversation
@@ -34,6 +36,12 @@ class ConversationViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
 
     http_method_names = ['get', 'post', 'head', 'options']
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        if self.request.user.is_authenticated:
+            context['blocks'] = block_relations(self.request.user)
+        return context
 
     def get_queryset(self):
         if getattr(self, 'swagger_fake_view', False):
@@ -64,6 +72,10 @@ class ConversationViewSet(viewsets.ModelViewSet):
         serializer.is_valid(raise_exception=True)
 
         second_user = serializer.validated_data['participants'][0]
+
+        # Заблокировали друг друга — переписку не открываем
+        if is_blocked(request.user, second_user):
+            raise PermissionDenied(BLOCKED_MESSAGE)
 
         conversation = Conversation.objects.annotate(
             participants_count=Count('participants')
@@ -159,6 +171,10 @@ class MessageViewSet(viewsets.ModelViewSet):
             raise PermissionDenied(
                 'Вы не являетесь участником переписки.'
             )
+
+        others = conversation.participants.exclude(id=request.user.id).values_list('id', flat=True)
+        if any(is_blocked(request.user, other) for other in others):
+            raise PermissionDenied(BLOCKED_MESSAGE)
 
         message, created = Message.create_once(
             conversation_id=conversation.id,

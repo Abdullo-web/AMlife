@@ -7,6 +7,7 @@ import ProductCard from '../components/cards/ProductCard'
 import SellerCard from '../components/SellerCard'
 import Gallery from '../components/Gallery'
 import ListingSocial from '../components/ListingSocial'
+import ReportButton from '../components/ReportButton'
 import { Alert, ErrorState, PageLoader } from '../components/ui/Feedback'
 import { productsApi, profilesApi } from '../api'
 import { useAsync } from '../hooks/useAsync'
@@ -145,6 +146,7 @@ export default function ProductDetailPage() {
                   Написать продавцу
                 </Button>
                 <FavoriteButton type="product" id={product.id} withText className="btn-lg" />
+                <ReportButton type="product" id={product.id} />
               </div>
             )}
 
