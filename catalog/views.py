@@ -1,11 +1,13 @@
 from django.contrib.contenttypes.models import ContentType
 from django.db import IntegrityError
-from django.db.models import Count, ProtectedError, Q
+from django.core.cache import cache
+from django.db.models import Count, F, ProtectedError, Q
 from rest_framework import mixins, viewsets, filters, status
 from rest_framework.decorators import action
-from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
+from rest_framework.permissions import AllowAny, IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
+from rest_framework.throttling import BaseThrottle
 from drf_yasg.utils import no_body, swagger_auto_schema
 
 from server.api_cache import CachedReadMixin
@@ -64,10 +66,12 @@ class CatalogItemViewSet(CachedReadMixin, MultipartMixin, viewsets.ModelViewSet)
     ]
     owner_field = 'owner'
     cache_group = 'catalog'  # списки и карточки — из кеша Redis (server/api_cache.py)
+    throttle_scope = None  # у отдельных действий свой лимит (например, «просмотр»)
 
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ['title', 'description', 'city', 'category__name']
-    ordering_fields = ['created_at', 'price', 'title']
+    # ?ordering=-views_count — «Популярные»
+    ordering_fields = ['created_at', 'price', 'title', 'views_count']
     ordering = ['-created_at']
 
     def get_queryset(self):
@@ -125,6 +129,27 @@ class CatalogItemViewSet(CachedReadMixin, MultipartMixin, viewsets.ModelViewSet)
             raise PermissionDenied(self.create_error_message)
 
         serializer.save(owner=user)
+
+    # ----- Просмотры -----
+
+    @swagger_auto_schema(request_body=no_body, responses={200: 'views_count'})
+    @action(detail=True, methods=['post'], permission_classes=[AllowAny], throttle_scope='views')
+    def view(self, request, pk=None):
+        """
+        Засчитать просмотр. Сайт вызывает при открытии карточки.
+        Один посетитель (пользователь или IP) — не чаще раза в час; свои не считаются.
+        Кеш каталога не сбрасывается: число обновится в списках в течение минуты.
+        """
+        item = self.get_object()
+        model = type(item)
+        # Посетитель: пользователь или IP (с учётом nginx — NUM_PROXIES)
+        visitor = f'u{request.user.pk}' if request.user.is_authenticated else f'ip{BaseThrottle().get_ident(request)}'
+
+        if request.user.pk != item.owner_id and cache.add(f'view:{model._meta.model_name}:{item.pk}:{visitor}', 1, 3600):
+            model.objects.filter(pk=item.pk).update(views_count=F('views_count') + 1)
+
+        views = model.objects.filter(pk=item.pk).values_list('views_count', flat=True).first()
+        return Response({'views_count': views})
 
     # ----- Лайки и комментарии (не кешируются: «мой лайк» у каждого свой) -----
 

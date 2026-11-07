@@ -1,5 +1,5 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { CalendarDays, ChevronRight, MapPin, MessageCircle, Pencil, Trash2 } from 'lucide-react'
+import { CalendarDays, ChevronRight, Eye, MapPin, MessageCircle, Pencil, Trash2 } from 'lucide-react'
 import Photo from '../components/ui/Photo'
 import Button from '../components/ui/Button'
 import ConfirmButton from '../components/ui/ConfirmButton'
@@ -15,8 +15,9 @@ import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { useStartChat } from '../hooks/useStartChat'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useViewCount } from '../hooks/useViewCount'
 import { errorMessage } from '../utils/errors'
-import { formatDate, formatPrice } from '../utils/format'
+import { formatDate, formatPrice, plural } from '../utils/format'
 
 function OtherServices({ ownerId, excludeId }) {
   const { data } = useAsync(() => servicesApi.list({ owner: ownerId, page_size: 4 }), [ownerId])
@@ -50,6 +51,7 @@ export default function ServiceDetailPage() {
     [service?.owner_id]
   )
   useDocumentTitle(service?.title)
+  const views = useViewCount(servicesApi, service)
 
   if (loading) return <PageLoader />
   if (error) return <div className="page container"><ErrorState error={error} onRetry={reload} /></div>
@@ -86,6 +88,11 @@ export default function ServiceDetailPage() {
               <span>
                 <CalendarDays size={15} /> На площадке с {formatDate(service.created_at)}
               </span>
+              {views !== null && (
+                <span title="Просмотры">
+                  <Eye size={15} /> {views} {plural(views, 'просмотр', 'просмотра', 'просмотров')}
+                </span>
+              )}
             </div>
           </div>
 

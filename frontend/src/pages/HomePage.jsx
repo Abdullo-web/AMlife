@@ -13,14 +13,14 @@ import { useAsync } from '../hooks/useAsync'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { plural } from '../utils/format'
 
-// В backend пока нет счётчика просмотров или популярности,
-// поэтому на главной — самые новые объявления (сортировка по дате).
+// Главная: популярные (по просмотрам) и самые новые объявления
 function useHomeData() {
   const categories = useAsync(() => categoriesApi.list(), [])
+  const popular = useAsync(() => productsApi.list({ ordering: '-views_count', page_size: 8 }), [])
   const products = useAsync(() => productsApi.list({ page_size: 8 }), [])
   const services = useAsync(() => servicesApi.list({ page_size: 6 }), [])
   const posts = useAsync(() => postsApi.list({ page_size: 3 }), [])
-  return { categories, products, services, posts }
+  return { categories, popular, products, services, posts }
 }
 
 function Hero({ categories }) {
@@ -110,7 +110,7 @@ function PhotoSearchPromo({ products }) {
 
 export default function HomePage() {
   useDocumentTitle(null)
-  const { categories, products, services, posts } = useHomeData()
+  const { categories, popular, products, services, posts } = useHomeData()
 
   const productList = products.data?.results || []
   const serviceList = services.data?.results || []
@@ -121,6 +121,20 @@ export default function HomePage() {
     <div className="page" style={{ paddingTop: 0 }}>
       <Hero categories={categories.data} />
       <CategoriesStrip categories={categories.data} />
+
+      {(popular.data?.results || []).some((product) => product.views_count > 0) && (
+        <section className="section container">
+          <div className="section-head">
+            <h2>Популярное</h2>
+            <Link to="/products?ordering=-views_count">Все популярные</Link>
+          </div>
+          <div className="grid-products">
+            {popular.data.results.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="section container">
         <div className="section-head">

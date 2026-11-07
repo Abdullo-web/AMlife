@@ -51,9 +51,10 @@ class CatalogItemSerializer(serializers.ModelSerializer):
             'price',
             'city',
             'image',
+            'views_count',
             'created_at',
         ]
-        read_only_fields = ['id', 'created_at']
+        read_only_fields = ['id', 'views_count', 'created_at']
 
     def validate_title(self, value):
         if len(value) < 2:

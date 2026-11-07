@@ -115,6 +115,8 @@ class Service(ImageEmbeddingModel):
         null=True
     )
     created_at = models.DateTimeField(auto_now_add=True)
+    # Сколько раз открывали карточку (один посетитель — не чаще раза в час)
+    views_count = models.PositiveIntegerField('просмотры', default=0, editable=False)
 
     # Не поле в базе: при удалении услуги удаляются и записи в избранном
     favorites = GenericRelation('profiles.Favorite')
@@ -129,6 +131,7 @@ class Service(ImageEmbeddingModel):
             models.Index(fields=['category', '-created_at'], name='service_category_created_idx'),
             models.Index(fields=['owner', '-created_at'], name='service_owner_created_idx'),
             models.Index(fields=['price'], name='service_price_idx'),
+            models.Index(fields=['-views_count'], name='service_views_idx'),  # «Популярное»
         ]
 
     def __str__(self):
@@ -160,6 +163,8 @@ class Product(ImageEmbeddingModel):
         null=True
     )
     created_at = models.DateTimeField(auto_now_add=True)
+    # Сколько раз открывали карточку (один посетитель — не чаще раза в час)
+    views_count = models.PositiveIntegerField('просмотры', default=0, editable=False)
 
     # Продано: товар не виден в каталоге и поиске, но не удаляется
     is_sold = models.BooleanField('продано', default=False)
@@ -178,6 +183,7 @@ class Product(ImageEmbeddingModel):
             models.Index(fields=['category', '-created_at'], name='product_category_created_idx'),
             models.Index(fields=['owner', '-created_at'], name='product_owner_created_idx'),
             models.Index(fields=['price'], name='product_price_idx'),
+            models.Index(fields=['-views_count'], name='product_views_idx'),  # «Популярное»
             # каталог: только не проданные, новые сверху
             models.Index(fields=['is_sold', '-created_at'], name='product_sold_created_idx'),
         ]

@@ -398,7 +398,11 @@ class Command(BaseCommand):
             # Разные даты за последний месяц — лента выглядит живой
             for model, objects in ((Product, products), (Service, services), (Post, posts)):
                 for obj in objects:
-                    model.objects.filter(pk=obj.pk).update(created_at=some_time_ago())
+                    fields = {'created_at': some_time_ago()}
+                    if model is not Post:
+                        # Немногие объявления очень популярны, большинство — средне
+                        fields['views_count'] = int(rnd.paretovariate(1.3) * 15)
+                    model.objects.filter(pk=obj.pk).update(**fields)
 
             sellers = [u for u in users if u.profile.account_type != 'customer']
 

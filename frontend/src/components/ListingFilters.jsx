@@ -10,6 +10,7 @@ export const SORT_OPTIONS = [
   { value: '', label: 'Сначала новые' },
   { value: 'price', label: 'Сначала дешевле' },
   { value: '-price', label: 'Сначала дороже' },
+  { value: '-views_count', label: 'Популярные' },
 ]
 
 /*

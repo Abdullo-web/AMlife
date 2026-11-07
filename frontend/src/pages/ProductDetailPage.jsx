@@ -1,5 +1,5 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { BadgeCheck, CalendarDays, ChevronRight, MapPin, MessageCircle, Pencil, RotateCcw, Trash2 } from 'lucide-react'
+import { BadgeCheck, CalendarDays, ChevronRight, Eye, MapPin, MessageCircle, Pencil, RotateCcw, Trash2 } from 'lucide-react'
 import Photo from '../components/ui/Photo'
 import Button from '../components/ui/Button'
 import ConfirmButton from '../components/ui/ConfirmButton'
@@ -14,8 +14,9 @@ import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { useStartChat } from '../hooks/useStartChat'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useViewCount } from '../hooks/useViewCount'
 import { errorMessage } from '../utils/errors'
-import { formatDate, formatPrice } from '../utils/format'
+import { formatDate, formatPrice, plural } from '../utils/format'
 
 function MoreProducts({ title, params, excludeId, link }) {
   const { data } = useAsync(() => productsApi.list({ ...params, page_size: 5 }), [JSON.stringify(params)])
@@ -50,6 +51,7 @@ export default function ProductDetailPage() {
     [product?.owner_id]
   )
   useDocumentTitle(product?.title)
+  const views = useViewCount(productsApi, product)
 
   if (loading) return <PageLoader />
   if (error) return <div className="page container"><ErrorState error={error} onRetry={reload} /></div>
@@ -109,6 +111,11 @@ export default function ProductDetailPage() {
               <span>
                 <CalendarDays size={15} /> {formatDate(product.created_at)}
               </span>
+              {views !== null && (
+                <span title="Просмотры">
+                  <Eye size={15} /> {views} {plural(views, 'просмотр', 'просмотра', 'просмотров')}
+                </span>
+              )}
             </div>
 
             {isOwner ? (
