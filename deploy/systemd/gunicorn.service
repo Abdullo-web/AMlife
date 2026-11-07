@@ -1,0 +1,37 @@
+# Django API (Gunicorn, несколько процессов). Устанавливается как /etc/systemd/system/amlife-gunicorn.service
+# Логи:      journalctl -u amlife-gunicorn -f
+# Перезапуск: sudo systemctl restart amlife-gunicorn
+
+[Unit]
+Description=AMlife API (Gunicorn: Django HTTP)
+After=network.target postgresql.service redis-server.service
+Wants=postgresql.service redis-server.service
+
+[Service]
+Type=simple
+User=amlife
+Group=amlife
+WorkingDirectory=/srv/amlife/app
+EnvironmentFile=/etc/amlife/backend.env
+
+# Слушает только 127.0.0.1 — снаружи доступ только через nginx.
+# --proxy-headers: настоящий IP клиента из X-Forwarded-For
+ExecStart=/srv/amlife/venv/bin/gunicorn \
+    -c /srv/amlife/app/server/gunicorn.conf.py \
+    server.wsgi:application
+# Плавный перезапуск без обрыва запросов: sudo systemctl reload amlife-gunicorn
+ExecReload=/bin/kill -s HUP $MAINPID
+
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+
+# Защита: служба может писать только в эти папки
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/amlife/media /srv/amlife/hf-cache
+
+[Install]
+WantedBy=multi-user.target

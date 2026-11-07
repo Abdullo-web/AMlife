@@ -1,0 +1,39 @@
+# Celery worker: считает векторы фото для поиска по фото.
+# Устанавливается как /etc/systemd/system/amlife-celery.service
+# Логи:      journalctl -u amlife-celery -f
+# Проверка:  sudo -u amlife /srv/amlife/venv/bin/python /srv/amlife/app/manage.py check_services
+
+[Unit]
+Description=AMlife Celery worker (image embeddings)
+After=network.target postgresql.service redis-server.service
+Wants=postgresql.service redis-server.service
+
+[Service]
+Type=simple
+User=amlife
+Group=amlife
+WorkingDirectory=/srv/amlife/app
+EnvironmentFile=/etc/amlife/backend.env
+
+# concurrency=1: модель CLIP (ONNX) занимает ~150 МБ памяти на каждый процесс.
+# max-tasks-per-child: процесс перезапускается после 200 задач (защита от роста памяти).
+ExecStart=/srv/amlife/venv/bin/celery -A server worker \
+    --loglevel=INFO \
+    --concurrency=1 \
+    --max-tasks-per-child=200 \
+    --hostname=amlife@%%h
+
+Restart=always
+RestartSec=5
+# Дать закончить текущую задачу перед остановкой
+TimeoutStopSec=60
+KillMode=mixed
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/amlife/media /srv/amlife/hf-cache
+
+[Install]
+WantedBy=multi-user.target

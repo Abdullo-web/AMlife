@@ -1,0 +1,98 @@
+/*
+  Дизайн-система «AMlife».
+
+  Цвета: лазурит (бадахшанский камень) — основной, абрикос — тёплый акцент
+  только для избранного и важных отметок. Фон прохладный, не кремовый.
+
+  Брейкпоинты (в media queries переменные CSS не работают, поэтому числами):
+    480px  — большие телефоны
+    768px  — планшеты
+    1024px — ноутбуки
+    1280px — большие мониторы
+*/
+
+:root {
+  /* Лазурит */
+  --lapis-950: #0c1a40;
+  --lapis-900: #13265a;
+  --lapis-800: #193379;
+  --lapis-700: #1e3f8f;
+  --lapis-600: #2a50b0;
+  --lapis-500: #3d66cc;
+  --lapis-200: #c9d5f2;
+  --lapis-100: #dfe6f7;
+  --lapis-50: #eef2fb;
+
+  /* Абрикос */
+  --apricot-600: #d9852a;
+  --apricot-500: #f0a04b;
+  --apricot-100: #fdeedc;
+
+  /* Нейтральные (с лёгким оттенком лазурита) */
+  --ink: #171c2e;
+  --ink-2: #3d4559;
+  --muted: #6e7589;
+  --faint: #9aa0b1;
+  --line: #e3e6ee;
+  --line-strong: #cfd4df;
+  --bg: #f4f5f8;
+  --surface: #ffffff;
+  --surface-2: #f9fafc;
+
+  /* Состояния */
+  --danger: #c33f37;
+  --danger-bg: #fbecea;
+  --success: #2c8a57;
+  --success-bg: #e6f4ec;
+  --warning-bg: #fdf3e2;
+
+  --primary: var(--lapis-600);
+  --primary-hover: var(--lapis-700);
+  --focus: 0 0 0 3px rgba(61, 102, 204, 0.35);
+
+  /* Шрифты */
+  --font-display: 'Unbounded', 'Golos Text', system-ui, sans-serif;
+  --font-body: 'Golos Text', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Шкала размеров шрифта */
+  --text-xs: 0.75rem;   /* 12 */
+  --text-sm: 0.875rem;  /* 14 */
+  --text-md: 1rem;      /* 16 */
+  --text-lg: 1.125rem;  /* 18 */
+  --text-xl: 1.375rem;  /* 22 */
+  --text-2xl: 1.75rem;  /* 28 */
+  --text-3xl: 2.25rem;  /* 36 */
+  --text-4xl: 3rem;     /* 48 */
+
+  /* Отступы (шаг 4px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* Скругления: чем крупнее элемент, тем больше радиус */
+  --radius-sm: 8px;    /* чипы внутри, мелкие кнопки */
+  --radius-md: 12px;   /* поля, кнопки */
+  --radius-lg: 16px;   /* карточки */
+  --radius-xl: 28px;   /* большие блоки, hero */
+  --radius-pill: 999px;
+
+  /* Тени — только для того, что "парит": меню, всплывающие окна, hover */
+  --shadow-sm: 0 1px 2px rgba(23, 28, 46, 0.06);
+  --shadow-md: 0 12px 28px -14px rgba(23, 28, 46, 0.22);
+  --shadow-lg: 0 28px 60px -28px rgba(19, 38, 90, 0.45);
+
+  --container: 1240px;
+  --header-height: 68px;
+  --tabbar-height: 64px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration: 180ms;
+}

@@ -1,0 +1,36 @@
+# WebSocket-чат (Daphne). Обычный API — в amlife-gunicorn. Устанавливается как /etc/systemd/system/amlife-daphne.service
+# Логи:      journalctl -u amlife-daphne -f
+# Перезапуск: sudo systemctl restart amlife-daphne
+
+[Unit]
+Description=AMlife WebSocket chat (Daphne)
+After=network.target postgresql.service redis-server.service
+Wants=postgresql.service redis-server.service
+
+[Service]
+Type=simple
+User=amlife
+Group=amlife
+WorkingDirectory=/srv/amlife/app
+EnvironmentFile=/etc/amlife/backend.env
+
+# Слушает только 127.0.0.1 — снаружи доступ только через nginx.
+# --proxy-headers: настоящий IP клиента из X-Forwarded-For
+ExecStart=/srv/amlife/venv/bin/daphne \
+    --bind 127.0.0.1 --port 8001 \
+    --proxy-headers \
+    server.asgi:application
+
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+
+# Защита: служба может писать только в эти папки
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/amlife/media /srv/amlife/hf-cache
+
+[Install]
+WantedBy=multi-user.target

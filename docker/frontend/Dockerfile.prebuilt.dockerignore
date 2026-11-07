@@ -1,0 +1,3 @@
+# Для Dockerfile.prebuilt нужна только папка dist
+*
+!dist

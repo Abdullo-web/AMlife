@@ -1,0 +1,18 @@
+# Что не попадает в образ backend
+.git
+.venv
+**/__pycache__
+*.pyc
+.env
+.env.*
+!.env.example
+db.sqlite3
+media/
+staticfiles/
+backups/
+frontend/
+docs/
+*.log
+.DS_Store
+
+demo/

@@ -1,0 +1,13 @@
+# Каждую ночь в 03:30. Включить: sudo systemctl enable --now amlife-backup.timer
+# Когда следующий запуск: systemctl list-timers amlife-backup.timer
+
+[Unit]
+Description=Nightly AMlife backup
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

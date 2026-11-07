@@ -1,0 +1,149 @@
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .container { padding: 0 var(--space-6); }
+}
+
+.page {
+  /* Только сверху и снизу — боковые отступы даёт .container */
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-16);
+}
+
+@media (min-width: 768px) {
+  .page { padding-top: var(--space-10); }
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.page-head p {
+  margin-top: var(--space-2);
+  color: var(--muted);
+}
+
+/* Отступ над каждой секцией, кроме самой первой в блоке */
+.section:not(:first-child) {
+  margin-top: var(--space-12);
+}
+
+@media (min-width: 768px) {
+  .section:not(:first-child) { margin-top: var(--space-16); }
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.section-head a {
+  color: var(--primary);
+  font-weight: 500;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.section-head a:hover { color: var(--primary-hover); }
+
+/* Сетки карточек */
+.grid-products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .grid-products {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-5);
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid-products { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.grid-services {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .grid-services { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1280px) {
+  .grid-services { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.grid-posts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+@media (min-width: 640px) {
+  .grid-posts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1024px) {
+  .grid-posts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Страница со списком: фильтры слева (на десктопе), результаты справа */
+.catalog-layout {
+  display: grid;
+  gap: var(--space-6);
+}
+
+@media (min-width: 1024px) {
+  .catalog-layout {
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* Детальная страница: контент + боковая колонка */
+.detail-layout {
+  display: grid;
+  gap: var(--space-8);
+}
+
+@media (min-width: 1024px) {
+  .detail-layout {
+    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+    gap: var(--space-12);
+    align-items: start;
+  }
+
+  .detail-layout .sticky {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-6));
+  }
+}
+
+/* Узкая колонка для форм */
+.narrow {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* Внутри детальной страницы секции ближе друг к другу */
+.detail-layout .section:not(:first-child) {
+  margin-top: var(--space-8);
+}

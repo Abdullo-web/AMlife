@@ -1,0 +1,11 @@
+# Раз в сутки в 04:30. Включить: sudo systemctl enable --now amlife-cleanup.timer
+
+[Unit]
+Description=Daily AMlife cleanup
+
+[Timer]
+OnCalendar=*-*-* 04:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

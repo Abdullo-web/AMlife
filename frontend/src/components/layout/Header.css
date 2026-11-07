@@ -1,0 +1,514 @@
+/* ---------- Логотип ---------- */
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  color: var(--lapis-900);
+  flex-shrink: 0;
+}
+
+.logo-light { color: #fff; }
+
+/* ---------- Шапка ---------- */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 60px;
+}
+
+.header-nav,
+.header-search,
+.header-auth,
+.header-create {
+  display: none;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+.header-mobile-search {
+  padding-bottom: var(--space-3);
+}
+
+/* Сообщения и профиль на телефоне — в нижней панели */
+.header-desktop-only { display: none; }
+
+@media (min-width: 1024px) {
+  .header-inner {
+    height: var(--header-height);
+    gap: var(--space-6);
+  }
+
+  /* .header перед классом — чтобы правило было сильнее, чем .icon-link */
+  .header .header-burger,
+  .header .header-mobile-only,
+  .header .header-mobile-search { display: none; }
+
+  .header-nav {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  .header-search {
+    display: block;
+    flex: 1;
+    max-width: 420px;
+  }
+
+  .header-auth,
+  .header-create {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .header-actions { gap: var(--space-2); }
+
+  .header-desktop-only { display: flex; }
+}
+
+@media (min-width: 1280px) {
+  .header-search { max-width: 480px; }
+}
+
+.header-nav-link {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-2);
+  transition: color var(--duration) var(--ease), background var(--duration) var(--ease);
+}
+
+.header-nav-link:hover { color: var(--ink); background: var(--bg); }
+.header-nav-link.active { color: var(--primary); }
+
+.icon-link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--ink-2);
+  transition: background var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.icon-link:hover { background: var(--bg); color: var(--ink); }
+.icon-link.active { color: var(--primary); }
+
+.icon-badge {
+  position: absolute;
+  top: 4px;
+  right: 3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border: 2px solid var(--surface);
+  border-radius: var(--radius-pill);
+  background: var(--apricot-500);
+  color: var(--lapis-950);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+}
+
+.user-button {
+  display: grid;
+  padding: 2px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+
+/* ---------- Поиск ---------- */
+
+.searchbox {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  transition: border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease),
+    background var(--duration) var(--ease);
+}
+
+.searchbox:focus-within {
+  border-color: var(--lapis-500);
+  background: var(--surface);
+  box-shadow: var(--focus);
+}
+
+.searchbox-icon {
+  position: absolute;
+  left: 16px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.searchbox input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px 0 44px;
+  border: 0;
+  background: none;
+  font-size: var(--text-sm);
+}
+
+.searchbox input:focus { outline: none; }
+.searchbox input::placeholder { color: var(--faint); }
+
+.searchbox input::-webkit-search-cancel-button { display: none; }
+
+.searchbox-camera {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-right: 4px;
+  border-radius: 50%;
+  color: var(--primary);
+  transition: background var(--duration) var(--ease);
+}
+
+.searchbox-camera:hover { background: var(--lapis-50); }
+
+.searchbox-lg {
+  height: 64px;
+  border: 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.searchbox-lg:focus-within { box-shadow: var(--shadow-lg), var(--focus); }
+
+.searchbox-lg .searchbox-icon { left: 22px; }
+
+.searchbox-lg input {
+  padding-left: 58px;
+  font-size: var(--text-md);
+}
+
+.searchbox-lg .searchbox-camera {
+  width: 48px;
+  height: 48px;
+  margin-right: 6px;
+}
+
+/* .searchbox перед классом — иначе общее правило .btn {display: inline-flex}
+   из ui.css перебивает display: none (порядок CSS в сборке не гарантирован) */
+.searchbox .searchbox-submit {
+  display: none;
+  margin-right: 8px;
+  border-radius: var(--radius-pill);
+}
+
+@media (min-width: 640px) {
+  .searchbox .searchbox-submit { display: inline-flex; }
+}
+
+/* ---------- Выпадающие меню ---------- */
+
+.dropdown { position: relative; }
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  z-index: 50;
+  min-width: 240px;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  animation: dropdown-in 160ms var(--ease);
+}
+
+.dropdown-menu-right { right: 0; }
+
+@keyframes dropdown-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+.dropdown-head {
+  display: grid;
+  padding: var(--space-3);
+  margin-bottom: var(--space-1);
+  border-bottom: 1px solid var(--line);
+}
+
+.dropdown-head span { color: var(--muted); font-size: var(--text-sm); }
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 10px var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-align: left;
+  color: var(--ink);
+}
+
+.dropdown-item:hover { background: var(--bg); }
+.dropdown-item svg { color: var(--muted); flex-shrink: 0; }
+
+.dropdown-item span { display: grid; }
+
+.dropdown-item small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+
+/* ---------- Мобильное меню ---------- */
+
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.drawer.is-open { pointer-events: auto; }
+
+.drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 26, 64, 0.45);
+  opacity: 0;
+  transition: opacity 220ms var(--ease);
+}
+
+.drawer.is-open .drawer-backdrop { opacity: 1; }
+
+.drawer-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(340px, 86vw);
+  overflow-y: auto;
+  padding: var(--space-4);
+  background: var(--surface);
+  transform: translateX(-100%);
+  transition: transform 260ms var(--ease);
+}
+
+.drawer.is-open .drawer-panel { transform: none; }
+
+.drawer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-5);
+}
+
+.drawer-user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--lapis-50);
+}
+
+.drawer-user span { display: grid; }
+.drawer-user small { color: var(--muted); }
+
+.drawer-auth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.drawer-group {
+  display: grid;
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.drawer-caption {
+  padding: 0 var(--space-3) var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.drawer-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 12px var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-size: var(--text-md);
+  font-weight: 500;
+  text-align: left;
+}
+
+.drawer-link:hover { background: var(--bg); }
+.drawer-link.active { color: var(--primary); }
+.drawer-link svg { color: var(--muted); }
+
+@media (min-width: 1024px) {
+  .drawer { display: none; }
+}
+
+/* ---------- Нижняя панель (телефон и планшет) ---------- */
+
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  height: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+}
+
+.tabbar-item {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.tabbar-item.active { color: var(--primary); }
+
+.tabbar-icon { position: relative; display: grid; }
+.tabbar-icon .icon-badge { top: -6px; right: -10px; }
+
+.tabbar-plus {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 10px 20px -10px rgba(42, 80, 176, 0.8);
+}
+
+.tabbar-create.active .tabbar-plus { background: var(--lapis-900); }
+
+@media (min-width: 1024px) {
+  .tabbar { display: none; }
+}
+
+/* ----- Поиск людей под строкой поиска (как в Instagram) ----- */
+.searchbox-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.search-people {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  max-height: min(420px, 70vh);
+  overflow-y: auto;
+}
+
+.search-people-title {
+  padding: 6px 10px 4px;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.search-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.search-person.is-active,
+.search-person:hover { background: var(--surface-2); }
+
+.search-person span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.search-person strong,
+.search-person small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-person small {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.search-people-all {
+  margin-top: 4px;
+  padding: 10px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}

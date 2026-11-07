@@ -1,0 +1,7 @@
+# Образ frontend из УЖЕ собранного сайта (frontend/dist, команда npm run build).
+# Нужен на сервере с маленьким диском: не скачивает Node.js (~235 МБ).
+ARG NGINX_IMAGE=nginx:1.27-alpine
+FROM ${NGINX_IMAGE}
+COPY dist /usr/share/nginx/html
+COPY --from=config nginx.conf /etc/nginx/conf.d/default.conf
+EXPOSE 80

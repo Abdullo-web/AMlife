@@ -1,0 +1,27 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+db.sqlite3
+media/
+staticfiles/
+backups/
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# Environment files and secrets
+.env.*
+!.env.example
+!*.env.example
+
+# Mac
+.DS_Store
+
+# Logs
+*.log
+
+# Демо-фото (Openverse/Wikimedia, авторы — demo/photos/credits.json)
+demo/photos/
+demo/photos_rejected/

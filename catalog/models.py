@@ -1,0 +1,215 @@
+from django.db import models, transaction
+from django.conf import settings
+from django.contrib.contenttypes.fields import GenericRelation
+from django.core.validators import MinValueValidator
+
+
+class Category(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name
+
+
+class ImageEmbeddingModel(models.Model):
+    """
+    Общая часть для Product, Service и Post: вектор картинки для поиска по фото.
+
+    Когда картинка появляется или меняется, старый вектор сбрасывается,
+    статус становится 'pending', и Celery в фоне считает новый вектор.
+    В модели-наследнике должно быть поле image.
+    """
+
+    EMBEDDING_NONE = 'none'          # фото нет
+    EMBEDDING_PENDING = 'pending'    # фото есть, вектор ещё считается
+    EMBEDDING_READY = 'ready'        # вектор готов, объект участвует в поиске
+    EMBEDDING_FAILED = 'failed'      # фото не удалось обработать
+
+    EMBEDDING_STATUSES = [
+        (EMBEDDING_NONE, 'Нет фото'),
+        (EMBEDDING_PENDING, 'Обрабатывается'),
+        (EMBEDDING_READY, 'Готово'),
+        (EMBEDDING_FAILED, 'Ошибка'),
+    ]
+
+    image_embedding = models.JSONField(
+        null=True,
+        blank=True,
+        editable=False
+    )
+    embedding_status = models.CharField(
+        max_length=10,
+        choices=EMBEDDING_STATUSES,
+        default=EMBEDDING_NONE,
+        editable=False,
+        db_index=True
+    )
+
+    class Meta:
+        abstract = True
+
+    @classmethod
+    def from_db(cls, db, field_names, values):
+        instance = super().from_db(db, field_names, values)
+        # Запоминаем, какое фото было в базе, чтобы заметить замену.
+        # Если image не загружали (.only/.defer), сравнивать не с чем.
+        if 'image' in instance.__dict__:
+            instance._saved_image_name = instance.__dict__['image'] or ''
+        return instance
+
+    def save(self, *args, **kwargs):
+        current_image = self.image.name if self.image else ''
+        saved_image = getattr(self, '_saved_image_name', None)
+        update_fields = kwargs.get('update_fields')
+
+        is_new = self._state.adding
+        image_may_change = update_fields is None or 'image' in update_fields
+        image_changed = image_may_change and (is_new or (
+            saved_image is not None and saved_image != current_image
+        ))
+
+        if image_changed:
+            self.image_embedding = None
+            self.embedding_status = (
+                self.EMBEDDING_PENDING if current_image else self.EMBEDDING_NONE
+            )
+            if update_fields is not None:
+                kwargs['update_fields'] = set(update_fields) | {
+                    'image_embedding', 'embedding_status'
+                }
+
+        super().save(*args, **kwargs)
+        self._saved_image_name = self.image.name if self.image else ''
+
+        if image_changed and current_image:
+            # Задачу отправляем только после успешного сохранения в базу
+            from .tasks import schedule_embedding
+            transaction.on_commit(lambda: schedule_embedding(self))
+
+
+class Service(ImageEmbeddingModel):
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='services'
+    )
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.PROTECT,
+        related_name='services'
+    )
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0)]
+    )
+    city = models.CharField(max_length=100, default='Dushanbe')
+    image = models.ImageField(
+        upload_to='services/',
+        blank=True,
+        null=True
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    # Не поле в базе: при удалении услуги удаляются и записи в избранном
+    favorites = GenericRelation('profiles.Favorite')
+    # и лайки с комментариями
+    likes = GenericRelation('catalog.ListingLike')
+    comments = GenericRelation('catalog.ListingComment')
+
+    class Meta:
+        # Индексы под списки: новые сверху, фильтр по категории / владельцу, сортировка по цене
+        indexes = [
+            models.Index(fields=['-created_at'], name='service_created_idx'),
+            models.Index(fields=['category', '-created_at'], name='service_category_created_idx'),
+            models.Index(fields=['owner', '-created_at'], name='service_owner_created_idx'),
+            models.Index(fields=['price'], name='service_price_idx'),
+        ]
+
+    def __str__(self):
+        return self.title
+
+
+class Product(ImageEmbeddingModel):
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='products'
+    )
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.PROTECT,
+        related_name='products'
+    )
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(0)]
+    )
+    city = models.CharField(max_length=100, default='Dushanbe')
+    image = models.ImageField(
+        upload_to='products/',
+        blank=True,
+        null=True
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    # Не поле в базе: при удалении товара удаляются и записи в избранном
+    favorites = GenericRelation('profiles.Favorite')
+    # и лайки с комментариями
+    likes = GenericRelation('catalog.ListingLike')
+    comments = GenericRelation('catalog.ListingComment')
+
+    class Meta:
+        # Индексы под списки: новые сверху, фильтр по категории / владельцу, сортировка по цене
+        indexes = [
+            models.Index(fields=['-created_at'], name='product_created_idx'),
+            models.Index(fields=['category', '-created_at'], name='product_category_created_idx'),
+            models.Index(fields=['owner', '-created_at'], name='product_owner_created_idx'),
+            models.Index(fields=['price'], name='product_price_idx'),
+        ]
+
+    def __str__(self):
+        return self.title
+
+
+class ListingLike(models.Model):
+    """Лайк товара или услуги (у постов — свой posts.Like)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='listing_likes')
+    content_type = models.ForeignKey('contenttypes.ContentType', on_delete=models.CASCADE)
+    object_id = models.PositiveBigIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'content_type', 'object_id'], name='unique_listing_like'),
+        ]
+        indexes = [
+            models.Index(fields=['content_type', 'object_id'], name='listing_like_object_idx'),
+        ]
+
+
+class ListingComment(models.Model):
+    """Комментарий к товару или услуге."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='listing_comments')
+    content_type = models.ForeignKey('contenttypes.ContentType', on_delete=models.CASCADE)
+    object_id = models.PositiveBigIntegerField()
+    text = models.TextField(max_length=1000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=['content_type', 'object_id', 'created_at'], name='listing_comment_object_idx'),
+        ]
+
+    def __str__(self):
+        return f'{self.user} — {self.text[:30]}'

@@ -1,0 +1,13 @@
+# Резервная копия базы и фото. Запускается таймером amlife-backup.timer (каждую ночь).
+# Вручную: sudo systemctl start amlife-backup && journalctl -u amlife-backup
+
+[Unit]
+Description=AMlife backup (PostgreSQL + media)
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=amlife
+Group=amlife
+EnvironmentFile=/etc/amlife/backend.env
+ExecStart=/srv/amlife/app/deploy/scripts/backup.sh

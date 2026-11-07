@@ -1,0 +1,46 @@
+/* В колонке рядом с фильтрами — две карточки в ряд максимум */
+@media (min-width: 1280px) {
+  .services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.masters {
+  margin-bottom: var(--space-8);
+}
+
+.masters-title {
+  margin-bottom: var(--space-4);
+  font-size: var(--text-lg);
+}
+
+.masters-row {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  padding-bottom: var(--space-1);
+  scrollbar-width: none;
+}
+
+.masters-row::-webkit-scrollbar { display: none; }
+
+.master-chip {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  flex: 0 0 132px;
+  padding: var(--space-4) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  text-align: center;
+  transition: border-color var(--duration) var(--ease);
+}
+
+.master-chip:hover { border-color: var(--lapis-200); }
+
+.master-chip strong {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+}

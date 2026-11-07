@@ -1,0 +1,35 @@
+"""Сброс кеша каталога (server/api_cache.py) при изменении данных."""
+
+from django.conf import settings
+from django.db.models.signals import post_delete, post_save
+from django.dispatch import receiver
+
+from server.api_cache import bump_version
+
+from .models import Category, Product, Service
+
+CATALOG = 'catalog'
+
+
+@receiver([post_save, post_delete], sender=Product)
+@receiver([post_save, post_delete], sender=Service)
+@receiver([post_save, post_delete], sender=Category)
+def catalog_changed(sender, **kwargs):
+    bump_version(CATALOG)
+
+
+@receiver([post_save, post_delete], sender=settings.AUTH_USER_MODEL)
+def owner_changed(sender, update_fields=None, **kwargs):
+    # В ответах каталога есть имя владельца (owner = username).
+    # Вход в систему сохраняет только last_login — кеш из-за этого не сбрасываем.
+    if update_fields is None or 'username' in update_fields:
+        bump_version(CATALOG)
+
+
+@receiver([post_save, post_delete], sender=Product)
+@receiver([post_save, post_delete], sender=Service)
+@receiver([post_save, post_delete], sender='posts.Post')
+def vectors_changed(sender, **kwargs):
+    # Удалили объект или поменяли фото — поиск по фото перечитает векторы
+    from .image_search import bump_vectors
+    bump_vectors()
