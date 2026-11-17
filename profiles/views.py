@@ -72,6 +72,16 @@ class ProfileViewSet(MultipartMixin, viewsets.ModelViewSet):
     def list(self, request, *args, **kwargs):
         return super().list(request, *args, **kwargs)
 
+    @action(detail=False, methods=['get'], url_path='me/stats', permission_classes=[IsAuthenticated])
+    def stats(self, request):
+        """Статистика моих объявлений: ?days=7 | 30 | 90."""
+        from .stats import seller_stats
+        try:
+            days = int(request.query_params.get('days', 30))
+        except ValueError:
+            days = 30
+        return Response(seller_stats(request.user, max(1, min(days, 90))))
+
     @action(
         detail=False,
         methods=['get', 'patch'],

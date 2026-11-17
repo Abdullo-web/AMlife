@@ -9,6 +9,8 @@ export const profilesApi = {
     data(api.get('/profiles/', { params: { user: userId } })).then((page) => page.results[0] || null),
   me: () => data(api.get('/profiles/me/')),
   updateMe: (values) => data(api.patch('/profiles/me/', payload(values))),
+  // Статистика продавца за days дней (7, 30 или 90)
+  stats: (days) => data(api.get('/profiles/me/stats/', { params: { days } })),
   // «Проверенный продавец»
   verification: () => data(api.get('/verification/')),
   sendVerification: (document, note) => {

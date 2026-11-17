@@ -1045,3 +1045,111 @@
 .notification-icon.is-verification { background: #1d9bf0; }
 .notification-icon.is-price_drop { background: #2f9e44; }
 .notification-icon.is-saved_search { background: #7048e8; }
+
+/* ----- Статистика продавца ----- */
+.stats-panel { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.stat-tile-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.stat-tile strong { font-size: 1.6rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.views-chart {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.views-chart-title { font-weight: 600; color: var(--ink); }
+.views-chart-tooltip { min-height: 1.5em; margin: 6px 0 10px; font-size: var(--text-sm); color: var(--ink); }
+
+.views-chart-plot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;                       /* зазор между столбиками */
+  height: 180px;
+  padding-top: 18px;
+  border-bottom: 1px solid var(--line);
+  /* лёгкие линии сетки */
+  background-image: linear-gradient(to top, var(--line) 1px, transparent 1px);
+  background-size: 100% 25%;
+}
+
+.views-chart-max {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.views-chart-col {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.views-chart-bar {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;     /* скруглены только верхние концы */
+  background: var(--primary);
+  opacity: 0.85;
+}
+
+.views-chart-col.is-active .views-chart-bar,
+.views-chart-col:focus-visible .views-chart-bar { opacity: 1; filter: brightness(0.85); }
+.views-chart-col:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.views-chart-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.views-chart-table { margin-top: var(--space-3); font-size: var(--text-sm); }
+.views-chart-table summary { cursor: pointer; color: var(--primary); }
+.views-chart-table table { width: 100%; margin-top: 8px; border-collapse: collapse; }
+.views-chart-table th,
+.views-chart-table td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
+.views-chart-table th:first-child,
+.views-chart-table td:first-child { text-align: left; }
+
+.stats-top { display: flex; flex-direction: column; gap: 8px; padding-left: 1.2em; }
+.stats-top li { display: flex; justify-content: space-between; gap: 12px; }
+.stats-top span { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Баннер магазина вместо узора */
+.profile-cover.has-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }

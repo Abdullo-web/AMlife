@@ -48,6 +48,8 @@ class Profile(models.Model):
 
     full_name = models.CharField(max_length=150)
     avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
+    # Баннер страницы магазина или мастера (широкая картинка вверху профиля)
+    banner = models.ImageField(upload_to='banners/', blank=True, null=True)
     bio = models.TextField(blank=True)
     city = models.CharField(max_length=100, default='Dushanbe')
     address = models.CharField(max_length=255, blank=True)

@@ -21,6 +21,7 @@ class ProfileSerializer(serializers.ModelSerializer):
             'phone_number',
             'full_name',
             'avatar',
+            'banner',
             'bio',
             'city',
             'address',
@@ -35,6 +36,9 @@ class ProfileSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'user', 'is_verified', 'created_at']
 
     def validate_avatar(self, value):
+        return validate_image_file(value)
+
+    def validate_banner(self, value):
         return validate_image_file(value)
 
     def get_phone_number(self, obj):

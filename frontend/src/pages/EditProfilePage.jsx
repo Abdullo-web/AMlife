@@ -26,6 +26,7 @@ export default function EditProfilePage() {
   const [values, setValues] = useState(null)
   const [email, setEmail] = useState('')
   const [avatar, setAvatar] = useState(null)
+  const [banner, setBanner] = useState(null)
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
 
@@ -50,7 +51,7 @@ export default function EditProfilePage() {
     setSaving(true)
     setErrors({})
     try {
-      await profilesApi.updateMe({ ...values, ...(avatar ? { avatar } : {}) })
+      await profilesApi.updateMe({ ...values, ...(avatar ? { avatar } : {}), ...(banner ? { banner } : {}) })
       if (email !== (user.email || '')) await authApi.updateMe({ email })
       await refreshUser()
       toast.success('Профиль сохранён')
@@ -82,6 +83,17 @@ export default function EditProfilePage() {
               onError={(text) => setErrors({ ...errors, avatar: text })}
             />
             {errors.avatar && <span className="field-error">{errors.avatar}</span>}
+
+            {user.profile.account_type !== 'customer' && (
+              <Field label="Баннер страницы" hint="Широкая картинка вверху вашего профиля, лучше 1500×500" error={errors.banner}>
+                <ImageInput
+                  value={banner}
+                  current={user.profile.banner}
+                  onChange={setBanner}
+                  onError={(text) => setErrors({ ...errors, banner: text })}
+                />
+              </Field>
+            )}
 
             <Field label="Имя или название магазина" required error={errors.full_name}>
               <input className="input" value={values.full_name} onChange={change('full_name')} maxLength={150} />

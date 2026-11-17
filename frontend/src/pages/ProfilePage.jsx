@@ -8,6 +8,7 @@ import ProductCard, { ProductCardSkeleton } from '../components/cards/ProductCar
 import ServiceCard from '../components/cards/ServiceCard'
 import PostCard from '../components/cards/PostCard'
 import Reviews from '../components/Reviews'
+import StatsPanel from '../components/StatsPanel'
 import ReportButton from '../components/ReportButton'
 import ConfirmButton from '../components/ui/ConfirmButton'
 import { EmptyState, ErrorState, PageLoader } from '../components/ui/Feedback'
@@ -104,12 +105,14 @@ export default function ProfilePage() {
     isSeller && { id: 'services', label: 'Услуги' },
     { id: 'posts', label: 'Публикации' },
     profile.account_type !== 'customer' && { id: 'reviews', label: 'Отзывы', count: profile.reviews_count },
+    // Статистику видит только сам продавец
+    isMe && isSeller && { id: 'stats', label: 'Статистика' },
   ].filter(Boolean)
 
   return (
     <div className="page container">
-      <div className="profile-cover" aria-hidden="true">
-        <OrnamentField />
+      <div className={`profile-cover ${profile.banner ? 'has-banner' : ''}`} aria-hidden="true">
+        {profile.banner ? <img src={profile.banner} alt="" /> : <OrnamentField />}
       </div>
 
       <div className="profile-head">
@@ -255,6 +258,7 @@ export default function ProfilePage() {
           />
         )}
         {activeTab === 'reviews' && <Reviews profileId={profile.id} ownerUserId={profile.user} />}
+        {activeTab === 'stats' && <StatsPanel />}
       </div>
     </div>
   )

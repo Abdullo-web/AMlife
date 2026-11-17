@@ -17,7 +17,9 @@ from server.api_cache import CachedReadMixin
 from server.permissions import IsOwnerOrReadOnly, IsAdminOrReadOnly
 from server.swagger import MultipartMixin
 from server.validators import get_int_param, get_price_param, validate_image_file
-from .models import MAX_EXTRA_IMAGES, Category, ListingComment, ListingImage, ListingLike, Service, Product
+from .models import (
+    MAX_EXTRA_IMAGES, Category, ListingComment, ListingDailyView, ListingImage, ListingLike, Service, Product,
+)
 from .serializers import CategorySerializer, ListingCommentSerializer, ServiceSerializer, ProductSerializer
 from .filters import (
     category_param,
@@ -26,6 +28,21 @@ from .filters import (
     price_min_param,
     price_max_param,
 )
+
+
+def count_daily_view(item):
+    """+1 к просмотрам объявления за сегодня (для графика в статистике продавца)."""
+    from django.utils import timezone
+    key = {
+        'content_type': ContentType.objects.get_for_model(item),
+        'object_id': item.pk,
+        'date': timezone.localdate(),
+    }
+    if not ListingDailyView.objects.filter(**key).update(views=F('views') + 1):
+        try:
+            ListingDailyView.objects.create(owner_id=item.owner_id, views=1, **key)
+        except IntegrityError:  # первый просмотр дня пришёл одновременно из двух запросов
+            ListingDailyView.objects.filter(**key).update(views=F('views') + 1)
 
 
 class CategoryViewSet(CachedReadMixin, viewsets.ModelViewSet):
@@ -198,6 +215,7 @@ class CatalogItemViewSet(CachedReadMixin, MultipartMixin, viewsets.ModelViewSet)
 
         if request.user.pk != item.owner_id and cache.add(f'view:{model._meta.model_name}:{item.pk}:{visitor}', 1, 3600):
             model.objects.filter(pk=item.pk).update(views_count=F('views_count') + 1)
+            count_daily_view(item)
 
         views = model.objects.filter(pk=item.pk).values_list('views_count', flat=True).first()
         return Response({'views_count': views})

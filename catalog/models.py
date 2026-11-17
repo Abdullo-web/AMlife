@@ -251,3 +251,21 @@ class ListingImage(models.Model):
         indexes = [
             models.Index(fields=['content_type', 'object_id', 'position'], name='listing_image_object_idx'),
         ]
+
+
+class ListingDailyView(models.Model):
+    """Просмотры объявления за день — для статистики продавца (график по дням)."""
+
+    content_type = models.ForeignKey('contenttypes.ContentType', on_delete=models.CASCADE)
+    object_id = models.PositiveBigIntegerField()
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='+')
+    date = models.DateField()
+    views = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['content_type', 'object_id', 'date'], name='unique_listing_day'),
+        ]
+        indexes = [
+            models.Index(fields=['owner', 'date'], name='listing_day_owner_idx'),
+        ]

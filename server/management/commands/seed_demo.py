@@ -28,7 +28,7 @@ from django.utils import timezone
 from PIL import Image, ImageDraw, ImageFont
 
 from accounts.models import User
-from catalog.models import Category, ListingComment, ListingImage, ListingLike, Product, Service
+from catalog.models import Category, ListingComment, ListingDailyView, ListingImage, ListingLike, Product, Service
 from chat.models import Conversation
 from posts.models import Comment, Like, Post
 from profiles.models import Favorite, Follow, Review
@@ -322,6 +322,38 @@ def add_listing_social(users, listings, rnd):
                                               text=rnd.choice(['Да, есть!', 'Напишите в чат — ответим', 'Да, конечно', 'Доставка бесплатно по городу']))
 
 
+def add_daily_views(listings, rnd):
+    """Раскладывает просмотры объявлений по дням за месяц — для графика в статистике."""
+    today = timezone.localdate()
+    rows = []
+    for item in listings:
+        item.refresh_from_db(fields=['views_count'])
+        weights = [rnd.random() * (1 + day / 15) for day in range(30)]
+        total = sum(weights)
+        for day, weight in enumerate(weights):
+            views = round(item.views_count * weight / total)
+            if views:
+                rows.append(ListingDailyView(
+                    content_type=ContentType.objects.get_for_model(item), object_id=item.id,
+                    owner_id=item.owner_id, date=today - timedelta(days=29 - day), views=views,
+                ))
+    ListingDailyView.objects.bulk_create(rows)
+
+
+def make_banner(key):
+    """Баннер 1500×500 из фото темы (середина кадра)."""
+    files = sorted((PHOTOS_DIR / key).glob('*.jpg')) if (PHOTOS_DIR / key).exists() else []
+    if not files:
+        return None
+    image = Image.open(files[-1]).convert('RGB')
+    height = min(image.height, image.width // 3)
+    top = (image.height - height) // 2
+    image = image.crop((0, top, image.width, top + height)).resize((1500, 500))
+    buffer = io.BytesIO()
+    image.save(buffer, 'JPEG', quality=82)
+    return ContentFile(buffer.getvalue(), name=f'demo_banner_{key}.jpg')
+
+
 def add_gallery(item, photos, rnd, key):
     """1–3 дополнительных фото к объявлению (галерея)."""
     content_type = ContentType.objects.get_for_model(item)
@@ -381,6 +413,10 @@ class Command(BaseCommand):
                 profile.account_type = account_type
                 profile.city = city
                 profile.bio = f'{full_name}. {city}. Пишите в чат — ответим быстро.'
+                if account_type != 'customer':
+                    banner = make_banner(key)
+                    if banner:
+                        profile.banner = banner
                 profile.save()
                 users.append(user)
 
@@ -415,6 +451,8 @@ class Command(BaseCommand):
                         # Немногие объявления очень популярны, большинство — средне
                         fields['views_count'] = int(rnd.paretovariate(1.3) * 15)
                     model.objects.filter(pk=obj.pk).update(**fields)
+
+            add_daily_views(products + services, rnd)
 
             sellers = [u for u in users if u.profile.account_type != 'customer']
             # Часть продавцов — проверенные (значок ✔)
@@ -474,7 +512,7 @@ class Command(BaseCommand):
 
         # Файлы фото из media (папки товаров, услуг, постов, аватаров)
         removed = 0
-        for folder in ('products', 'services', 'posts', 'avatars', 'gallery'):
+        for folder in ('products', 'services', 'posts', 'avatars', 'gallery', 'banners'):
             path = Path(settings.MEDIA_ROOT) / folder
             if path.is_dir():
                 for file in path.iterdir():
