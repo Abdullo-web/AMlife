@@ -1434,3 +1434,13 @@
 }
 .story-viewers-head { display: flex; justify-content: space-between; align-items: center; }
 .story-viewers-head button { border: 0; background: none; cursor: pointer; color: var(--muted); }
+
+/* Подсказка цены в форме объявления */
+.price-hint {
+  margin: calc(var(--space-2) * -1) 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  font-size: var(--text-sm);
+  color: var(--ink);
+}

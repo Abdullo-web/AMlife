@@ -9,10 +9,30 @@ import Photo from '../components/ui/Photo'
 import { EmptyState } from '../components/ui/Feedback'
 import { OrnamentField } from '../components/ui/Ornament'
 import StoriesBar from '../components/StoriesBar'
-import { categoriesApi, postsApi, productsApi, servicesApi } from '../api'
+import { useAuth } from '../context/AuthContext'
+import { categoriesApi, postsApi, productsApi, servicesApi, smartApi } from '../api'
 import { useAsync } from '../hooks/useAsync'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { plural } from '../utils/format'
+
+// «Вам может понравиться» — только если есть история просмотров (иначе это те же «Популярное»)
+function ForYou() {
+  const { user } = useAuth()
+  const { data } = useAsync(() => (user ? smartApi.recommendations(8) : null), [user?.id])
+  if (!data || data.source !== 'personal' || !data.results.length) return null
+  return (
+    <section className="section container">
+      <div className="section-head">
+        <h2>Вам может понравиться</h2>
+      </div>
+      <div className="grid-products">
+        {data.results.map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
+      </div>
+    </section>
+  )
+}
 
 // Главная: популярные (по просмотрам) и самые новые объявления
 function useHomeData() {
@@ -123,6 +143,8 @@ export default function HomePage() {
       <StoriesBar />
       <Hero categories={categories.data} />
       <CategoriesStrip categories={categories.data} />
+
+      <ForYou />
 
       {(popular.data?.results || []).some((product) => product.views_count > 0) && (
         <section className="section container">

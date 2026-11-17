@@ -2,9 +2,9 @@ from django.contrib.contenttypes.models import ContentType
 from django.db import IntegrityError
 from django.core.cache import cache
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.db.models import Count, F, ProtectedError, Q
+from django.db.models import Count, F, ProtectedError, Q, prefetch_related_objects
 from rest_framework import filters, mixins, serializers, status, viewsets
-from rest_framework.decorators import action
+from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.parsers import FormParser, MultiPartParser
@@ -24,6 +24,7 @@ from .models import (
 from .serializers import (
     CategorySerializer, ListingCommentSerializer, ProductSerializer, SavedSearchSerializer, ServiceSerializer,
 )
+from .smart import price_hint, recommendations, remember_view, similar_items
 from .filters import (
     category_param,
     city_param,
@@ -201,6 +202,15 @@ class CatalogItemViewSet(CachedReadMixin, MultipartMixin, viewsets.ModelViewSet)
             return Response({'detail': 'Фото не найдено.'}, status=status.HTTP_404_NOT_FOUND)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
+    # ----- Похожие по фото -----
+
+    @action(detail=True, methods=['get'])
+    def similar(self, request, pk=None):
+        """Похожие объявления: по фото (CLIP) в той же категории, иначе — новые в категории."""
+        items = similar_items(self.get_object(), limit=min(int(request.query_params.get('limit', 8) or 8), 20))
+        prefetch_related_objects(items, 'gallery')
+        return Response(self.get_serializer(items, many=True).data)
+
     # ----- Просмотры -----
 
     @swagger_auto_schema(request_body=no_body, responses={200: 'views_count'})
@@ -219,6 +229,8 @@ class CatalogItemViewSet(CachedReadMixin, MultipartMixin, viewsets.ModelViewSet)
         if request.user.pk != item.owner_id and cache.add(f'view:{model._meta.model_name}:{item.pk}:{visitor}', 1, 3600):
             model.objects.filter(pk=item.pk).update(views_count=F('views_count') + 1)
             count_daily_view(item)
+        if request.user.is_authenticated and request.user.pk != item.owner_id:
+            remember_view(request.user, item)  # для «Вам может понравиться»
 
         views = model.objects.filter(pk=item.pk).values_list('views_count', flat=True).first()
         return Response({'views_count': views})
@@ -325,3 +337,32 @@ class SavedSearchViewSet(
         if SavedSearch.objects.filter(user=self.request.user).count() >= MAX_SAVED_SEARCHES:
             raise serializers.ValidationError(f'Можно сохранить не больше {MAX_SAVED_SEARCHES} поисков. Удалите старые.')
         serializer.save(user=self.request.user)
+
+
+@swagger_auto_schema(method='get', manual_parameters=[
+    openapi.Parameter('kind', openapi.IN_QUERY, type=openapi.TYPE_STRING, enum=['product', 'service']),
+    openapi.Parameter('category', openapi.IN_QUERY, type=openapi.TYPE_INTEGER, required=True),
+    openapi.Parameter('title', openapi.IN_QUERY, type=openapi.TYPE_STRING),
+    openapi.Parameter('exclude', openapi.IN_QUERY, type=openapi.TYPE_INTEGER, description='id редактируемого объявления'),
+])
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def price_hint_view(request):
+    """Подсказка цены: за сколько продаются похожие объявления. Нет данных — null."""
+    kind = request.query_params.get('kind', 'product')
+    category = get_int_param(request, 'category')
+    if kind not in ('product', 'service') or not category:
+        return Response({'detail': 'Нужны kind и category.'}, status=status.HTTP_400_BAD_REQUEST)
+    return Response(price_hint(kind, category, request.query_params.get('title', ''), get_int_param(request, 'exclude')))
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def recommendations_view(request):
+    """«Вам может понравиться»: по истории просмотров, без неё — популярные."""
+    items, source = recommendations(request.user, limit=min(get_int_param(request, 'limit') or 8, 20))
+    prefetch_related_objects(items, 'gallery')
+    return Response({
+        'source': source,  # personal | popular
+        'results': ProductSerializer(items, many=True, context={'request': request}).data,
+    })

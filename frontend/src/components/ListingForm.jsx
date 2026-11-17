@@ -5,7 +5,7 @@ import Field from './ui/Field'
 import ImageInput from './ui/ImageInput'
 import GalleryInput from './ui/GalleryInput'
 import { Alert, ErrorState, PageLoader } from './ui/Feedback'
-import { categoriesApi } from '../api'
+import { categoriesApi, smartApi } from '../api'
 import { useAsync } from '../hooks/useAsync'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -15,6 +15,36 @@ import { errorMessage, fieldErrors } from '../utils/errors'
   Форма товара или услуги (создание и редактирование).
   kind: настройки из CreateProductPage / CreateServicePage.
 */
+// «Похожие продаются за …» — по объявлениям той же категории со схожим названием
+function PriceHint({ kind, category, title, excludeId }) {
+  const [hint, setHint] = useState(null)
+  useEffect(() => {
+    if (!category) {
+      setHint(null)
+      return undefined
+    }
+    const timer = setTimeout(() => {
+      smartApi
+        .priceHint({ kind, category, title: title.trim(), ...(excludeId ? { exclude: excludeId } : {}) })
+        .then(setHint)
+        .catch(() => setHint(null))
+    }, 400)
+    return () => clearTimeout(timer)
+  }, [kind, category, title, excludeId])
+
+  if (!hint) return null
+  const fmt = (value) => Number(value).toLocaleString('ru-RU')
+  return (
+    <p className="price-hint" role="status">
+      💡 {hint.scope === 'similar' ? 'Похожие' : 'В этой категории'} продаются за{' '}
+      <strong>
+        {fmt(hint.low)}–{fmt(hint.high)} сом.
+      </strong>{' '}
+      (в среднем {fmt(hint.median)}, по {hint.count} объявлениям)
+    </p>
+  )
+}
+
 export default function ListingForm({ kind }) {
   const { id } = useParams()
   const isEdit = Boolean(id)
@@ -168,6 +198,7 @@ export default function ListingForm({ kind }) {
             <input className="input" type="number" min="0" step="0.01" inputMode="decimal" value={values.price} onChange={change('price')} />
           </Field>
         </div>
+        <PriceHint kind={kind.path === '/services' ? 'service' : 'product'} category={values.category} title={values.title} excludeId={id} />
 
         <Field label="Город" error={errors.city}>
           <input className="input" value={values.city} onChange={change('city')} maxLength={100} />

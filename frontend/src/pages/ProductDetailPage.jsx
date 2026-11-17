@@ -19,6 +19,25 @@ import { useViewCount } from '../hooks/useViewCount'
 import { errorMessage } from '../utils/errors'
 import { formatDate, formatPrice, plural } from '../utils/format'
 
+// Похожие по фото (нейросеть CLIP) в той же категории
+function SimilarProducts({ product }) {
+  const { data } = useAsync(() => productsApi.similar(product.id, 4), [product.id])
+  if (!data?.length) return null
+  return (
+    <section className="section">
+      <div className="section-head">
+        <h2>Похожие товары</h2>
+        <Link to={`/products?category=${product.category}`}>Все в «{product.category_name}»</Link>
+      </div>
+      <div className="grid-products">
+        {data.map((item) => (
+          <ProductCard key={item.id} product={item} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
 function MoreProducts({ title, params, excludeId, link }) {
   const { data } = useAsync(() => productsApi.list({ ...params, page_size: 5 }), [JSON.stringify(params)])
   const items = (data?.results || []).filter((item) => item.id !== excludeId).slice(0, 4)
@@ -168,12 +187,7 @@ export default function ProductDetailPage() {
         excludeId={product.id}
         link={`/products?owner=${product.owner_id}`}
       />
-      <MoreProducts
-        title={`Похожие в категории «${product.category_name}»`}
-        params={{ category: product.category }}
-        excludeId={product.id}
-        link={`/products?category=${product.category}`}
-      />
+      <SimilarProducts product={product} />
     </div>
   )
 }

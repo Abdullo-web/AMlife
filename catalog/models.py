@@ -328,3 +328,18 @@ class SavedSearch(models.Model):
             return False
         text = f'{item.title} {item.description}'.lower()
         return all(word in text for word in self.query.lower().split())
+
+
+class RecentView(models.Model):
+    """Что пользователь недавно открывал — для «Вам может понравиться». Хранится до 50 последних."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='recent_views')
+    content_type = models.ForeignKey('contenttypes.ContentType', on_delete=models.CASCADE)
+    object_id = models.PositiveBigIntegerField()
+    viewed_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'content_type', 'object_id'], name='unique_recent_view'),
+        ]
+        indexes = [models.Index(fields=['user', '-viewed_at'], name='recent_view_user_idx')]
