@@ -13,6 +13,7 @@ import { ACCOUNT_TYPES } from '../config'
 import { errorMessage, fieldErrors } from '../utils/errors'
 import { formatPhone } from '../utils/format'
 import BlockedUsers from '../components/BlockedUsers'
+import VerificationSection from '../components/VerificationSection'
 
 const TYPE_ICONS = { customer: ShoppingBag, shop: Store, master: Wrench }
 
@@ -144,6 +145,7 @@ export default function EditProfilePage() {
             </Button>
           </div>
         </form>
+        {user.profile.account_type !== 'customer' && <VerificationSection />}
         <BlockedUsers />
       </div>
     </div>

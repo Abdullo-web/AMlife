@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { Bell, CheckCheck, Heart, MessageCircle, MessageSquare, Star, UserPlus } from 'lucide-react'
+import { BadgeCheck, Bell, CheckCheck, Heart, MessageCircle, MessageSquare, Search, Star, TrendingDown, UserPlus } from 'lucide-react'
 import Avatar from '../components/ui/Avatar'
 import Button from '../components/ui/Button'
 import Pagination from '../components/ui/Pagination'
@@ -19,6 +19,9 @@ const VERBS = {
   listing_comment: { icon: MessageSquare, text: 'прокомментировал(а) объявление' },
   review: { icon: Star, text: 'оставил(а) отзыв' },
   follow: { icon: UserPlus, text: 'подписался(-ась) на вас' },
+  verification: { icon: BadgeCheck, text: '— проверка продавца', system: true },
+  saved_search: { icon: Search, text: 'разместил(а) объявление по вашему поиску' },
+  price_drop: { icon: TrendingDown, text: 'снизил(а) цену на товар из избранного' },
 }
 
 const PAGE_SIZE = 30
@@ -96,7 +99,7 @@ export default function NotificationsPage() {
                 </span>
                 <span className="notification-body">
                   <span>
-                    <strong>@{item.actor.username}</strong> {verb.text}
+                    <strong>{verb.system ? 'AMlife' : `@${item.actor.username}`}</strong> {verb.text}
                   </span>
                   {item.text && <span className="notification-text">{item.text}</span>}
                   <small>{timeAgo(item.updated_at)}</small>

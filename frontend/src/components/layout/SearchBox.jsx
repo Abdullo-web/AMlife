@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Camera, Search } from 'lucide-react'
 import Avatar from '../ui/Avatar'
+import VerifiedBadge from '../ui/VerifiedBadge'
 import { profilesApi } from '../../api'
 import { ACCOUNT_TYPES } from '../../config'
 
@@ -146,7 +147,9 @@ export default function SearchBox({ size, autoFocus = false, onSubmitted }) {
             >
               <Avatar src={profile.avatar} name={profile.full_name || profile.username} size={40} />
               <span>
-                <strong>@{profile.username}</strong>
+                <strong>
+                  @{profile.username} {profile.is_verified && <VerifiedBadge size={14} />}
+                </strong>
                 <small>
                   {profile.full_name}
                   {profile.account_type !== 'customer' && ` · ${ACCOUNT_TYPES[profile.account_type]?.label}`}

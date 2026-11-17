@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { MapPin, Star } from 'lucide-react'
 import Avatar from './ui/Avatar'
+import VerifiedBadge from './ui/VerifiedBadge'
 import { ACCOUNT_TYPES } from '../config'
 import { plural } from '../utils/format'
 
@@ -14,7 +15,9 @@ export default function SellerCard({ profile, title = 'Продавец' }) {
       <Link to={`/users/${profile.id}`} className="seller-head">
         <Avatar src={profile.avatar} name={profile.full_name} size={52} />
         <span>
-          <strong>{profile.full_name}</strong>
+          <strong>
+            {profile.full_name} {profile.is_verified && <VerifiedBadge size={16} />}
+          </strong>
           <small>{ACCOUNT_TYPES[profile.account_type]?.label}</small>
         </span>
       </Link>

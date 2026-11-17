@@ -350,6 +350,10 @@ STATIC_ROOT = Path(os.getenv('STATIC_ROOT', BASE_DIR / 'staticfiles'))
 MEDIA_URL = "/media/"
 MEDIA_ROOT = Path(os.getenv('MEDIA_ROOT', BASE_DIR / "media"))
 
+# Закрытые файлы (документы для «Проверенного продавца»): НЕ раздаются по ссылке,
+# их открывает только администратор через /admin/. На сервере: /srv/amlife/private
+PRIVATE_MEDIA_ROOT = Path(os.getenv('PRIVATE_MEDIA_ROOT', BASE_DIR / 'private_media'))
+
 # Загруженные файлы: обычные права, без права на выполнение
 FILE_UPLOAD_PERMISSIONS = 0o644
 FILE_UPLOAD_DIRECTORY_PERMISSIONS = 0o755

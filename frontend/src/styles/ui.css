@@ -568,3 +568,10 @@
 
 .report-reason.is-active { border-color: var(--primary); background: var(--surface-2); }
 .report-reason input { accent-color: var(--primary); }
+
+/* Значок «Проверенный продавец» */
+.verified-badge {
+  display: inline-flex;
+  vertical-align: -0.12em;
+  color: #1d9bf0;
+}

@@ -25,3 +25,6 @@ frontend/dist/
 # Демо-фото (Openverse/Wikimedia, авторы — demo/photos/credits.json)
 demo/photos/
 demo/photos_rejected/
+
+# Закрытые документы продавцов
+private_media/

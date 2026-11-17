@@ -9,6 +9,14 @@ export const profilesApi = {
     data(api.get('/profiles/', { params: { user: userId } })).then((page) => page.results[0] || null),
   me: () => data(api.get('/profiles/me/')),
   updateMe: (values) => data(api.patch('/profiles/me/', payload(values))),
+  // «Проверенный продавец»
+  verification: () => data(api.get('/verification/')),
+  sendVerification: (document, note) => {
+    const form = new FormData()
+    form.append('document', document)
+    if (note) form.append('note', note)
+    return data(api.post('/verification/', form))
+  },
 }
 
 export const followsApi = {

@@ -12,6 +12,9 @@ class Notification(models.Model):
     LISTING_COMMENT = 'listing_comment'
     REVIEW = 'review'
     FOLLOW = 'follow'
+    VERIFICATION = 'verification'
+    SAVED_SEARCH = 'saved_search'
+    PRICE_DROP = 'price_drop'
     VERBS = [
         (MESSAGE, 'Новое сообщение'),
         (POST_LIKE, 'Лайк поста'),
@@ -20,6 +23,9 @@ class Notification(models.Model):
         (LISTING_COMMENT, 'Комментарий к объявлению'),
         (REVIEW, 'Отзыв'),
         (FOLLOW, 'Подписка'),
+        (VERIFICATION, 'Проверка продавца'),
+        (SAVED_SEARCH, 'Новое по сохранённому поиску'),
+        (PRICE_DROP, 'Снижение цены'),
     ]
 
     recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='notifications')

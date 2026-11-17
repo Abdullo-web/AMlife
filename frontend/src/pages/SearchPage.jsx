@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { Camera, SearchX } from 'lucide-react'
 import Avatar from '../components/ui/Avatar'
+import VerifiedBadge from '../components/ui/VerifiedBadge'
 import ProductCard, { ProductCardSkeleton } from '../components/cards/ProductCard'
 import ServiceCard from '../components/cards/ServiceCard'
 import PostCard from '../components/cards/PostCard'
@@ -81,7 +82,9 @@ export default function SearchPage() {
                   <Link key={profile.id} to={`/users/${profile.id}`} className="person-card">
                     <Avatar src={profile.avatar} name={profile.full_name || profile.username} size={56} />
                     <span>
-                      <strong>@{profile.username}</strong>
+                      <strong>
+                        @{profile.username} {profile.is_verified && <VerifiedBadge size={14} />}
+                      </strong>
                       <small>{profile.full_name}</small>
                       {profile.account_type !== 'customer' && (
                         <span className="badge badge-neutral">{ACCOUNT_TYPES[profile.account_type]?.label}</span>

@@ -417,6 +417,11 @@ class Command(BaseCommand):
                     model.objects.filter(pk=obj.pk).update(**fields)
 
             sellers = [u for u in users if u.profile.account_type != 'customer']
+            # Часть продавцов — проверенные (значок ✔)
+            for seller in sellers[::3]:
+                seller.profile.is_verified = True
+                seller.profile.verified_at = now
+                seller.profile.save(update_fields=['is_verified', 'verified_at'])
 
             for post in posts:
                 for fan in rnd.sample([u for u in users if u != post.author], rnd.randint(2, 9)):

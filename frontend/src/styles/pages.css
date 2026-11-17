@@ -1042,3 +1042,6 @@
   border-radius: 50%;
   background: var(--primary);
 }
+.notification-icon.is-verification { background: #1d9bf0; }
+.notification-icon.is-price_drop { background: #2f9e44; }
+.notification-icon.is-saved_search { background: #7048e8; }

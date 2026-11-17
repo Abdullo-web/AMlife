@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Ban, MapPin, MessageCircle, Pencil, Plus, Star, UserCheck, UserPlus } from 'lucide-react'
 import Avatar from '../components/ui/Avatar'
+import VerifiedBadge from '../components/ui/VerifiedBadge'
 import Button from '../components/ui/Button'
 import ProductCard, { ProductCardSkeleton } from '../components/cards/ProductCard'
 import ServiceCard from '../components/cards/ServiceCard'
@@ -115,7 +116,9 @@ export default function ProfilePage() {
         <Avatar src={profile.avatar} name={profile.full_name} size={112} />
 
         <div className="profile-info">
-          <h1>{profile.full_name}</h1>
+          <h1>
+            {profile.full_name} {profile.is_verified && <VerifiedBadge size={22} />}
+          </h1>
           <div className="meta-row">
             <span className="badge">{ACCOUNT_TYPES[profile.account_type]?.label}</span>
             {profile.city && (

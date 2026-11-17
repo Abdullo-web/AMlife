@@ -28,9 +28,11 @@ class ProfileSerializer(serializers.ModelSerializer):
             'rating',
             'reviews_count',
             'followers_count',
+            'is_verified',
             'created_at',
         ]
-        read_only_fields = ['id', 'user', 'created_at']
+        # is_verified ставит только администратор
+        read_only_fields = ['id', 'user', 'is_verified', 'created_at']
 
     def validate_avatar(self, value):
         return validate_image_file(value)
