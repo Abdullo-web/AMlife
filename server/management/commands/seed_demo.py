@@ -354,6 +354,22 @@ def make_banner(key):
     return ContentFile(buffer.getvalue(), name=f'demo_banner_{key}.jpg')
 
 
+STORY_CAPTIONS = ['Новинки уже в продаже!', 'Скидки до конца недели 🔥', 'Сегодня работаем до 21:00',
+                  'Свежее поступление', 'Как мы работаем ✨', 'Запись открыта на завтра']
+
+
+def add_stories(users, rnd):
+    """1–3 сторис у части продавцов (живут 24 часа, как настоящие)."""
+    from stories.models import Story
+    sellers = [u for u in users if u.profile.account_type != 'customer']
+    for index, user in enumerate(rnd.sample(sellers, min(10, len(sellers)))):
+        key = THEMES[int(user.username[4:]) - 1][0]
+        photos = Photos(key, rnd)
+        for n in range(rnd.randint(1, 3)):
+            Story.objects.create(author=user, caption=rnd.choice(STORY_CAPTIONS),
+                                 image=photos.next(f'demo_story_{key}_{n}', user.username))
+
+
 def add_gallery(item, photos, rnd, key):
     """1–3 дополнительных фото к объявлению (галерея)."""
     content_type = ContentType.objects.get_for_model(item)
@@ -453,6 +469,7 @@ class Command(BaseCommand):
                     model.objects.filter(pk=obj.pk).update(**fields)
 
             add_daily_views(products + services, rnd)
+            add_stories(users, rnd)
 
             # Мастерам — расписание для онлайн-записи: пн–сб 9:00–18:00, сеанс 60 минут
             from datetime import time as clock
@@ -521,7 +538,7 @@ class Command(BaseCommand):
 
         # Файлы фото из media (папки товаров, услуг, постов, аватаров)
         removed = 0
-        for folder in ('products', 'services', 'posts', 'avatars', 'gallery', 'banners'):
+        for folder in ('products', 'services', 'posts', 'avatars', 'gallery', 'banners', 'stories'):
             path = Path(settings.MEDIA_ROOT) / folder
             if path.is_dir():
                 for file in path.iterdir():

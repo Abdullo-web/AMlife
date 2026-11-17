@@ -13,3 +13,5 @@ WorkingDirectory=/srv/amlife/app
 EnvironmentFile=/etc/amlife/backend.env
 ExecStart=/srv/amlife/venv/bin/python manage.py flushexpiredtokens
 ExecStart=/srv/amlife/venv/bin/python manage.py clearsessions
+# Сторис старше 24 часов и их фото
+ExecStart=/srv/amlife/venv/bin/python manage.py cleanup_stories

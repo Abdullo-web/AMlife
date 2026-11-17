@@ -8,6 +8,7 @@ import Button from '../components/ui/Button'
 import Photo from '../components/ui/Photo'
 import { EmptyState } from '../components/ui/Feedback'
 import { OrnamentField } from '../components/ui/Ornament'
+import StoriesBar from '../components/StoriesBar'
 import { categoriesApi, postsApi, productsApi, servicesApi } from '../api'
 import { useAsync } from '../hooks/useAsync'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
@@ -119,6 +120,7 @@ export default function HomePage() {
 
   return (
     <div className="page" style={{ paddingTop: 0 }}>
+      <StoriesBar />
       <Hero categories={categories.data} />
       <CategoriesStrip categories={categories.data} />
 

@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     'moderation',
     'notifications',
     'bookings',
+    'stories',
     'channels',
     'server',  # только для команды manage.py check_services
 ]

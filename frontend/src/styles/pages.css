@@ -1249,3 +1249,188 @@
 .schedule-row.is-off { opacity: 0.7; }
 .schedule-times { display: inline-flex; align-items: center; gap: 8px; }
 .schedule-times .input { width: 120px; }
+
+/* ----- Сторис ----- */
+.stories-bar {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-2);
+  scrollbar-width: none;
+}
+.stories-bar::-webkit-scrollbar { display: none; }
+
+.story-circle {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 76px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.story-circle small {
+  max-width: 76px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.story-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+}
+
+/* Непросмотренные — цветная рамка */
+.story-circle.is-unseen .story-ring {
+  border: 0;
+  padding: 3px;
+  background: conic-gradient(from 210deg, #f08c00, #e64980, #7048e8, #1d9bf0, #f08c00);
+}
+.story-circle.is-unseen .story-ring > :first-child { outline: 3px solid var(--surface); border-radius: 50%; }
+
+.story-add-icon {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+}
+
+.story-composer-preview { width: 100%; max-height: 50vh; object-fit: contain; border-radius: var(--radius-md); background: #000; }
+
+.story-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 10, 18, 0.94);
+}
+
+.story-frame {
+  position: relative;
+  width: min(420px, 100vw);
+  height: min(760px, 100dvh);
+  overflow: hidden;
+  background: #000;
+  border-radius: 16px;
+}
+@media (max-width: 480px) { .story-frame { border-radius: 0; } }
+
+.story-image { width: 100%; height: 100%; object-fit: contain; }
+
+.story-progress {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  z-index: 3;
+  display: flex;
+  gap: 4px;
+}
+.story-progress > span { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.35); overflow: hidden; }
+.story-progress > span > span { display: block; height: 100%; background: #fff; }
+
+.story-head {
+  position: absolute;
+  top: 20px;
+  left: 10px;
+  right: 6px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.story-author { display: inline-flex; align-items: center; gap: 8px; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+.story-author small { opacity: 0.8; }
+.story-close { border: 0; background: none; color: #fff; cursor: pointer; padding: 6px; }
+
+.story-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 70px;
+  z-index: 3;
+  margin: 0;
+  padding: 10px 16px;
+  color: #fff;
+  text-align: center;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.6));
+}
+
+.story-tap {
+  position: absolute;
+  top: 70px;
+  bottom: 70px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.0);
+  cursor: pointer;
+}
+.story-tap.is-prev { left: 0; width: 33%; justify-content: flex-start; }
+.story-tap.is-next { right: 0; width: 67%; justify-content: flex-end; }
+.story-tap:hover, .story-tap:focus-visible { color: rgba(255, 255, 255, 0.8); }
+
+.story-owner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+.story-owner button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.story-viewers {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  max-height: 60%;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--surface);
+  border-radius: 16px 16px 0 0;
+}
+.story-viewers-head { display: flex; justify-content: space-between; align-items: center; }
+.story-viewers-head button { border: 0; background: none; cursor: pointer; color: var(--muted); }
