@@ -112,7 +112,8 @@ class ConversationSerializer(serializers.ModelSerializer):
             'id': message.id,
             'sender': message.sender.username,
             'sender_id': message.sender_id,
-            'text': message.text,
+            'text': message.preview(),
+            'kind': message.kind,
             'is_read': message.is_read,
             'created_at': message.created_at,
         }
@@ -168,11 +169,17 @@ class MessageSerializer(serializers.ModelSerializer):
             'sender',
             'sender_id',
             'text',
+            'kind',
+            'attachment',
+            'duration',
             'client_id',
             'is_read',
             'created_at',
         ]
         read_only_fields = [
+            'kind',
+            'attachment',
+            'duration',
             'id',
             'sender',
             'is_read',

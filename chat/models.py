@@ -6,6 +6,13 @@ from django.utils import timezone
 MAX_MESSAGE_LENGTH = 5000
 
 
+def chat_upload_to(instance, filename):
+    import os
+    import uuid
+    ext = os.path.splitext(filename)[1].lower()[:6]
+    return f'chat/{instance.conversation_id}/{uuid.uuid4().hex}{ext}'
+
+
 class Conversation(models.Model):
     participants = models.ManyToManyField(
         settings.AUTH_USER_MODEL,
@@ -43,7 +50,14 @@ class Message(models.Model):
         on_delete=models.CASCADE,
         related_name='sent_messages'
     )
-    text = models.TextField()
+    TEXT, IMAGE, VOICE = 'text', 'image', 'voice'
+    KINDS = [(TEXT, 'Текст'), (IMAGE, 'Фото'), (VOICE, 'Голосовое')]
+
+    text = models.TextField(blank=True)  # у фото — подпись (может быть пустой), у голосового — пусто
+    kind = models.CharField(max_length=10, choices=KINDS, default=TEXT)
+    # Фото или голосовое: случайное имя файла, чтобы ссылку нельзя было угадать
+    attachment = models.FileField(upload_to=chat_upload_to, blank=True)
+    duration = models.PositiveSmallIntegerField(null=True, blank=True)  # длина голосового, секунд
     is_read = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -85,7 +99,7 @@ class Message(models.Model):
             )
 
     @classmethod
-    def create_once(cls, conversation_id, sender, text, client_id=None):
+    def create_once(cls, conversation_id, sender, text, client_id=None, **extra):
         """
         Создаёт сообщение. Если сообщение с таким client_id от этого
         отправителя уже есть — возвращает его.
@@ -104,6 +118,7 @@ class Message(models.Model):
                     sender=sender,
                     text=text,
                     client_id=client_id or None,
+                    **extra,
                 )
             return message, True
 
@@ -112,6 +127,14 @@ class Message(models.Model):
             if not client_id:
                 raise
             return cls.objects.get(sender=sender, client_id=client_id), False
+
+    def preview(self):
+        """Короткий текст для списка чатов и уведомлений."""
+        if self.kind == self.IMAGE:
+            return f'📷 Фото{": " + self.text if self.text else ""}'
+        if self.kind == self.VOICE:
+            return '🎤 Голосовое сообщение'
+        return self.text
 
     def to_dict(self):
         """Сообщение в том виде, в котором оно уходит по WebSocket."""
@@ -122,6 +145,10 @@ class Message(models.Model):
             'sender_id': self.sender_id,
             'sender': self.sender.username,
             'text': self.text,
+            'kind': self.kind,
+            # Путь от корня сайта (/media/…): сайт открывает его через тот же адрес
+            'attachment': self.attachment.url if self.attachment else None,
+            'duration': self.duration,
             'conversation': self.conversation_id,
             'is_read': self.is_read,
             'created_at': timezone.localtime(self.created_at).isoformat(),

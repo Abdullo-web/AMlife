@@ -371,3 +371,48 @@
 }
 
 .thread-block { margin-left: auto; }
+
+/* ----- Фото и голосовые ----- */
+.bubble.is-media { padding: 4px; }
+.bubble.is-media p { padding: 4px 8px 0; }
+.bubble-photo img {
+  display: block;
+  max-width: min(280px, 60vw);
+  max-height: 320px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+.bubble-voice { display: block; width: min(260px, 60vw); height: 40px; }
+
+.composer-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.composer-icon:hover { color: var(--primary); background: var(--surface-2); }
+
+.composer-recording {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.composer-recording > span:last-of-type { flex: 1; font-variant-numeric: tabular-nums; }
+
+.recording-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e03131;
+  animation: rec-blink 1s infinite;
+}
+
+@keyframes rec-blink { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .recording-dot { animation: none; } }

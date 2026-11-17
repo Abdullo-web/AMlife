@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertCircle, ArrowLeft, Ban, Check, CheckCheck, Clock, SendHorizontal } from 'lucide-react'
+import { AlertCircle, ArrowLeft, Ban, Check, CheckCheck, Clock, ImagePlus, Mic, SendHorizontal, X } from 'lucide-react'
 import Avatar from '../ui/Avatar'
 import Button from '../ui/Button'
 import { ErrorState, PageLoader } from '../ui/Feedback'
@@ -9,6 +9,8 @@ import ConfirmButton from '../ui/ConfirmButton'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { useChatSocket } from '../../hooks/useChatSocket'
+import { useVoiceRecorder } from '../../hooks/useVoiceRecorder'
+import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_MB } from '../../config'
 import { otherParticipant } from './ConversationList'
 import { dayLabel, formatTime, isSameDay, timeAgo } from '../../utils/format'
 import { errorMessage } from '../../utils/errors'
@@ -93,6 +95,8 @@ export default function ChatThread({ conversationId, onActivity }) {
   const [otherProfileId, setOtherProfileId] = useState(null)
   const [typing, setTyping] = useState(false)
   const [text, setText] = useState('')
+  const recorder = useVoiceRecorder()
+  const fileInput = useRef(null)
 
   const { messages, setMessages, loading, error, loadLatest, loadOlder, hasOlder } = useMessages(conversationId)
 
@@ -252,11 +256,73 @@ export default function ChatThread({ conversationId, onActivity }) {
     onActivity?.()
   }
 
+  // Фото или голосовое: сразу показываем у себя, потом загружаем
+  async function deliverFile(message) {
+    try {
+      const saved = await chatApi.upload(conversationId, message.kind, message.file, {
+        text: message.text,
+        duration: message.duration,
+        clientId: message.client_id,
+      })
+      setMessages((current) => mergeMessages(current, [saved]))
+    } catch (err) {
+      setMessages((current) =>
+        current.map((item) => (item.client_id === message.client_id ? { ...item, pending: false, failed: true } : item))
+      )
+      toast.error(errorMessage(err))
+    }
+  }
+
+  function sendFile(kind, file, extra = {}) {
+    const message = {
+      client_id: newClientId(),
+      kind,
+      file,
+      attachment: URL.createObjectURL(file),
+      text: '',
+      sender_id: user.id,
+      sender: user.username,
+      created_at: new Date().toISOString(),
+      is_read: false,
+      pending: true,
+      ...extra,
+    }
+    stickToBottom.current = true
+    setMessages((current) => [...current, message])
+    deliverFile(message)
+    onActivity?.()
+  }
+
+  function pickPhoto(event) {
+    const file = event.target.files[0]
+    event.target.value = ''
+    if (!file) return
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) return toast.error('Подойдут только JPEG, PNG или WEBP.')
+    if (file.size > MAX_IMAGE_MB * 1024 * 1024) return toast.error(`Фото больше ${MAX_IMAGE_MB} МБ.`)
+    // Подпись — то, что уже написано в поле
+    sendFile('image', file, { text: text.trim() })
+    setText('')
+  }
+
+  async function startVoice() {
+    try {
+      await recorder.start()
+    } catch {
+      toast.error('Нет доступа к микрофону. Разрешите его в настройках браузера.')
+    }
+  }
+
+  async function sendVoice() {
+    const result = await recorder.stop()
+    if (result && result.duration >= 1) sendFile('voice', result.file, { duration: result.duration })
+  }
+
   function retry(message) {
     setMessages((current) =>
       current.map((item) => (item.client_id === message.client_id ? { ...item, pending: true, failed: false } : item))
     )
-    deliver(message)
+    if (message.file) deliverFile(message)
+    else deliver(message)
   }
 
   function onKeyDown(event) {
@@ -344,8 +410,16 @@ export default function ChatThread({ conversationId, onActivity }) {
             <Fragment key={message.id || message.client_id}>
               {newDay && <div className="thread-day">{dayLabel(message.created_at)}</div>}
               <div className={`bubble-row ${mine ? 'is-mine' : ''} ${grouped ? 'is-grouped' : ''}`}>
-                <div className={`bubble ${message.failed ? 'is-failed' : ''}`}>
-                  <p>{message.text}</p>
+                <div className={`bubble ${message.failed ? 'is-failed' : ''} ${message.kind === 'image' ? 'is-media' : ''}`}>
+                  {message.kind === 'image' && message.attachment && (
+                    <a href={message.attachment} target="_blank" rel="noopener noreferrer" className="bubble-photo">
+                      <img src={message.attachment} alt="Фото" loading="lazy" />
+                    </a>
+                  )}
+                  {message.kind === 'voice' && message.attachment && (
+                    <audio className="bubble-voice" controls preload="metadata" src={message.attachment} />
+                  )}
+                  {message.text && <p>{message.text}</p>}
                   <span className="bubble-meta">
                     {formatTime(message.created_at)}
                     {mine && <MessageStatus message={message} />}
@@ -387,6 +461,25 @@ export default function ChatThread({ conversationId, onActivity }) {
         </div>
       ) : (
       <form className="composer" onSubmit={send}>
+        {recorder.recording ? (
+          <div className="composer-recording" role="status">
+            <button type="button" className="composer-icon" onClick={recorder.cancel} aria-label="Отменить запись">
+              <X size={20} />
+            </button>
+            <span className="recording-dot" aria-hidden="true" />
+            <span>
+              Запись {Math.floor(recorder.seconds / 60)}:{String(recorder.seconds % 60).padStart(2, '0')}
+            </span>
+            <button type="button" className="composer-send" onClick={sendVoice} aria-label="Отправить голосовое">
+              <SendHorizontal size={20} />
+            </button>
+          </div>
+        ) : (
+        <>
+        <button type="button" className="composer-icon" onClick={() => fileInput.current?.click()} aria-label="Отправить фото" title="Фото">
+          <ImagePlus size={20} />
+        </button>
+        <input ref={fileInput} type="file" accept={ALLOWED_IMAGE_TYPES.join(',')} hidden onChange={pickPhoto} />
         <label htmlFor="composer-text" className="visually-hidden">
           Сообщение
         </label>
@@ -401,9 +494,17 @@ export default function ChatThread({ conversationId, onActivity }) {
           placeholder="Сообщение"
           maxLength={5000}
         />
-        <button type="submit" className="composer-send" disabled={!text.trim()} aria-label="Отправить">
-          <SendHorizontal size={20} />
-        </button>
+        {text.trim() || !recorder.supported ? (
+          <button type="submit" className="composer-send" disabled={!text.trim()} aria-label="Отправить">
+            <SendHorizontal size={20} />
+          </button>
+        ) : (
+          <button type="button" className="composer-send" onClick={startVoice} aria-label="Записать голосовое" title="Голосовое">
+            <Mic size={20} />
+          </button>
+        )}
+        </>
+        )}
       </form>
       )}
     </section>

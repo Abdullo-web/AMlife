@@ -77,4 +77,4 @@ def on_message(sender, instance, created, **kwargs):
         return
     for user in instance.conversation.participants.exclude(pk=instance.sender_id):
         notify(user, instance.sender, Notification.MESSAGE, f'conversation:{instance.conversation_id}',
-               instance.text, f'/messages/{instance.conversation_id}')
+               instance.preview(), f'/messages/{instance.conversation_id}')
