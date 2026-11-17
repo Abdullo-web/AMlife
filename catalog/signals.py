@@ -1,5 +1,7 @@
 """Сброс кеша каталога (server/api_cache.py) при изменении данных."""
 
+from decimal import Decimal, InvalidOperation
+
 from django.conf import settings
 from django.db.models.signals import post_delete, post_save, pre_save
 from django.dispatch import receiver
@@ -64,5 +66,12 @@ def listing_saved(sender, instance, created, **kwargs):
         transaction.on_commit(lambda: schedule_saved_search_check(instance))
         return
     old = getattr(instance, '_old_price', None)
-    if old is not None and instance.price is not None and instance.price < old and not getattr(instance, 'is_sold', False):
+    if old is None or instance.price in (None, '') or getattr(instance, 'is_sold', False):
+        return
+    # Цену могли присвоить строкой ('2500') — сравниваем как число
+    try:
+        new = Decimal(str(instance.price))
+    except InvalidOperation:
+        return
+    if new < old:
         transaction.on_commit(lambda: notify_price_drop(instance, old))

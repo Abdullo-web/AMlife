@@ -6,6 +6,7 @@
 """
 
 import logging
+from decimal import Decimal
 
 from celery import shared_task
 from django.apps import apps
@@ -84,5 +85,5 @@ def notify_price_drop(item, old_price):
         notify(
             favorite.user, item.owner, Notification.PRICE_DROP,
             f'price:{item._meta.model_name}:{item.pk}:{item.price}',
-            f'{item.title}: было {money(old_price)}, стало {money(item.price)} сом.', f'{path}/{item.pk}',
+            f'{item.title}: было {money(old_price)}, стало {money(Decimal(str(item.price)))} сом.', f'{path}/{item.pk}',
         )
