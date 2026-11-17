@@ -1,7 +1,7 @@
 """Сброс кеша каталога (server/api_cache.py) при изменении данных."""
 
 from django.conf import settings
-from django.db.models.signals import post_delete, post_save
+from django.db.models.signals import post_delete, post_save, pre_save
 from django.dispatch import receiver
 
 from server.api_cache import bump_version
@@ -41,3 +41,28 @@ def gallery_changed(sender, instance, **kwargs):
     bump_version(CATALOG)
     if kwargs.get('signal') is post_delete and instance.image:
         instance.image.storage.delete(instance.image.name)  # файл с диска тоже
+
+
+# ----- Сохранённые поиски и снижение цены -----
+
+@receiver(pre_save, sender=Product)
+@receiver(pre_save, sender=Service)
+def remember_old_price(sender, instance, **kwargs):
+    # Запоминаем цену из базы, чтобы после сохранения понять, снизилась ли она
+    instance._old_price = (
+        sender.objects.filter(pk=instance.pk).values_list('price', flat=True).first() if instance.pk else None
+    )
+
+
+@receiver(post_save, sender=Product)
+@receiver(post_save, sender=Service)
+def listing_saved(sender, instance, created, **kwargs):
+    from django.db import transaction
+    from .saved_search import notify_price_drop, schedule_saved_search_check
+
+    if created:
+        transaction.on_commit(lambda: schedule_saved_search_check(instance))
+        return
+    old = getattr(instance, '_old_price', None)
+    if old is not None and instance.price is not None and instance.price < old and not getattr(instance, 'is_sold', False):
+        transaction.on_commit(lambda: notify_price_drop(instance, old))

@@ -1153,3 +1153,28 @@
 
 /* Баннер магазина вместо узора */
 .profile-cover.has-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Мои поиски */
+.saved-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.saved-search-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1;
+  min-width: 0;
+  color: var(--ink);
+}
+
+.saved-search-main span { display: flex; flex-direction: column; min-width: 0; }
+.saved-search-main small { color: var(--muted); }
+.results-toolbar { gap: var(--space-3); }
+.results-toolbar > span:first-child { margin-right: auto; }

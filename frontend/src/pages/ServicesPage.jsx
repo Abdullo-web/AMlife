@@ -66,6 +66,7 @@ export default function ServicesPage() {
             params={params}
             setParams={setParams}
             words={['услуга', 'услуги', 'услуг']}
+            kind="service"
           />
 
           {error ? (

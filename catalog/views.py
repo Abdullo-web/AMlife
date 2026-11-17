@@ -18,9 +18,12 @@ from server.permissions import IsOwnerOrReadOnly, IsAdminOrReadOnly
 from server.swagger import MultipartMixin
 from server.validators import get_int_param, get_price_param, validate_image_file
 from .models import (
-    MAX_EXTRA_IMAGES, Category, ListingComment, ListingDailyView, ListingImage, ListingLike, Service, Product,
+    MAX_EXTRA_IMAGES, MAX_SAVED_SEARCHES, Category, ListingComment, ListingDailyView, ListingImage, ListingLike,
+    SavedSearch, Service, Product,
 )
-from .serializers import CategorySerializer, ListingCommentSerializer, ServiceSerializer, ProductSerializer
+from .serializers import (
+    CategorySerializer, ListingCommentSerializer, ProductSerializer, SavedSearchSerializer, ServiceSerializer,
+)
 from .filters import (
     category_param,
     city_param,
@@ -303,3 +306,22 @@ class ListingCommentViewSet(mixins.DestroyModelMixin, viewsets.GenericViewSet):
         if comment.user_id != user.id and listing.owner_id != user.id and not user.is_staff:
             raise PermissionDenied('Удалить можно только свой комментарий или комментарий к своему объявлению.')
         comment.delete()
+
+
+class SavedSearchViewSet(
+    mixins.ListModelMixin, mixins.CreateModelMixin, mixins.DestroyModelMixin, viewsets.GenericViewSet
+):
+    """Мои сохранённые поиски (до 20). Новое подходящее объявление — уведомление."""
+
+    permission_classes = [IsAuthenticated]
+    serializer_class = SavedSearchSerializer
+
+    def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return SavedSearch.objects.none()
+        return SavedSearch.objects.filter(user=self.request.user).select_related('category')
+
+    def perform_create(self, serializer):
+        if SavedSearch.objects.filter(user=self.request.user).count() >= MAX_SAVED_SEARCHES:
+            raise serializers.ValidationError(f'Можно сохранить не больше {MAX_SAVED_SEARCHES} поисков. Удалите старые.')
+        serializer.save(user=self.request.user)

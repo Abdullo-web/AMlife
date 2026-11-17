@@ -44,3 +44,6 @@ def schedule_embedding(obj):
             'Запустите Redis и Celery или выполните manage.py compute_embeddings',
             obj._meta.label_lower, obj.pk, error
         )
+
+# Задача сохранённых поисков живёт в saved_search.py — импорт, чтобы Celery её нашёл
+from .saved_search import check_saved_searches  # noqa: E402,F401

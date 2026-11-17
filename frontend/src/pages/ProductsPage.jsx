@@ -32,6 +32,7 @@ export default function ProductsPage() {
             params={params}
             setParams={setParams}
             words={['товар', 'товара', 'товаров']}
+            kind="product"
           />
 
           {error ? (

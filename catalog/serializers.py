@@ -1,6 +1,6 @@
 from django.utils import timezone
 from rest_framework import serializers
-from .models import Category, ListingComment, Service, Product
+from .models import Category, ListingComment, SavedSearch, Service, Product
 
 from server.validators import validate_image_file
 
@@ -109,3 +109,27 @@ class ListingCommentSerializer(serializers.ModelSerializer):
         if not value.strip():
             raise serializers.ValidationError('Напишите комментарий.')
         return value
+
+
+class SavedSearchSerializer(serializers.ModelSerializer):
+    label = serializers.SerializerMethodField()
+    category_name = serializers.ReadOnlyField(source='category.name')
+
+    class Meta:
+        model = SavedSearch
+        fields = ['id', 'kind', 'query', 'category', 'category_name', 'city', 'price_min', 'price_max', 'label', 'created_at']
+        read_only_fields = ['id', 'label', 'category_name', 'created_at']
+
+    def get_label(self, obj):
+        return obj.label()
+
+    def validate_query(self, value):
+        return ' '.join(value.split())
+
+    def validate(self, attrs):
+        price_min, price_max = attrs.get('price_min'), attrs.get('price_max')
+        if price_min is not None and price_max is not None and price_min > price_max:
+            raise serializers.ValidationError({'price_max': 'Цена «до» меньше цены «от».'})
+        if not any([attrs.get('query'), attrs.get('category'), attrs.get('city'), price_min is not None, price_max is not None]):
+            raise serializers.ValidationError('Укажите хотя бы слово, категорию, город или цену.')
+        return attrs

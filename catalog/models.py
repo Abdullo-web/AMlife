@@ -269,3 +269,62 @@ class ListingDailyView(models.Model):
         indexes = [
             models.Index(fields=['owner', 'date'], name='listing_day_owner_idx'),
         ]
+
+
+MAX_SAVED_SEARCHES = 20
+
+
+def money(value):
+    """3000.00 -> «3 000», 99.50 -> «99.50»."""
+    if value == value.to_integral():
+        return f'{value:,.0f}'.replace(',', ' ')
+    return f'{value:,.2f}'.replace(',', ' ')
+
+
+class SavedSearch(models.Model):
+    """
+    Сохранённый поиск: «сообщить, когда появится iPhone до 5000».
+    Новое подходящее объявление -> уведомление (catalog/saved_search.py).
+    """
+
+    KINDS = [('product', 'Товары'), ('service', 'Услуги')]
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='saved_searches')
+    kind = models.CharField(max_length=10, choices=KINDS, default='product')
+    query = models.CharField('слова', max_length=100, blank=True)
+    category = models.ForeignKey(Category, on_delete=models.CASCADE, null=True, blank=True, related_name='+')
+    city = models.CharField(max_length=100, blank=True)
+    price_min = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    price_max = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['kind', 'category'], name='saved_search_kind_idx'),
+        ]
+
+    def __str__(self):
+        return f'{self.user}: {self.label()}'
+
+    def label(self):
+        """Короткое описание для уведомления: «iphone · до 5000 · Dushanbe»."""
+        parts = [self.query or ('все товары' if self.kind == 'product' else 'все услуги')]
+        if self.category_id:
+            parts.append(self.category.name)
+        if self.price_min is not None and self.price_max is not None:
+            parts.append(f'{money(self.price_min)}–{money(self.price_max)} сом.')
+        elif self.price_max is not None:
+            parts.append(f'до {money(self.price_max)} сом.')
+        elif self.price_min is not None:
+            parts.append(f'от {money(self.price_min)} сом.')
+        if self.city:
+            parts.append(self.city)
+        return ' · '.join(parts)
+
+    def matches(self, item):
+        """Подходит ли объявление под этот поиск (категория и цена уже отобраны запросом)."""
+        if self.city and self.city.lower() not in (item.city or '').lower():
+            return False
+        text = f'{item.title} {item.description}'.lower()
+        return all(word in text for word in self.query.lower().split())

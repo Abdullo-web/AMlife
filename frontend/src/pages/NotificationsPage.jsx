@@ -66,6 +66,7 @@ export default function NotificationsPage() {
     <div className="page container narrow">
       <div className="page-head">
         <h1>Уведомления</h1>
+        <Link to="/saved-searches" className="btn btn-sm btn-ghost">Мои поиски</Link>
         {hasUnread && (
           <Button size="sm" icon={<CheckCheck size={16} />} onClick={readAll}>
             Прочитать все
