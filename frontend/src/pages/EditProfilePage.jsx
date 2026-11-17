@@ -14,6 +14,7 @@ import { errorMessage, fieldErrors } from '../utils/errors'
 import { formatPhone } from '../utils/format'
 import BlockedUsers from '../components/BlockedUsers'
 import VerificationSection from '../components/VerificationSection'
+import BookingSettingsSection from '../components/BookingSettingsSection'
 
 const TYPE_ICONS = { customer: ShoppingBag, shop: Store, master: Wrench }
 
@@ -157,6 +158,7 @@ export default function EditProfilePage() {
             </Button>
           </div>
         </form>
+        {user.profile.account_type === 'master' && <BookingSettingsSection />}
         {user.profile.account_type !== 'customer' && <VerificationSection />}
         <BlockedUsers />
       </div>

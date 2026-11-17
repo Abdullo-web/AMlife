@@ -454,6 +454,15 @@ class Command(BaseCommand):
 
             add_daily_views(products + services, rnd)
 
+            # Мастерам — расписание для онлайн-записи: пн–сб 9:00–18:00, сеанс 60 минут
+            from datetime import time as clock
+            from bookings.models import BookingSettings, WorkingHours
+            for master in [u for u in users if u.profile.account_type == 'master']:
+                BookingSettings.objects.get_or_create(master=master)
+                WorkingHours.objects.bulk_create(
+                    [WorkingHours(master=master, weekday=day, start=clock(9), end=clock(18)) for day in range(6)]
+                )
+
             sellers = [u for u in users if u.profile.account_type != 'customer']
             # Часть продавцов — проверенные (значок ✔)
             for seller in sellers[::3]:

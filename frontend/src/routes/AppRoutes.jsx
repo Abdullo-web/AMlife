@@ -30,6 +30,7 @@ const CreatePostPage = lazy(() => import('../pages/CreatePostPage'))
 const FavoritesPage = lazy(() => import('../pages/FavoritesPage'))
 const NotificationsPage = lazy(() => import('../pages/NotificationsPage'))
 const SavedSearchesPage = lazy(() => import('../pages/SavedSearchesPage'))
+const BookingsPage = lazy(() => import('../pages/BookingsPage'))
 const ChatListPage = lazy(() => import('../pages/ChatListPage'))
 const ChatDetailPage = lazy(() => import('../pages/ChatDetailPage'))
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'))
@@ -79,6 +80,7 @@ export default function AppRoutes() {
           <Route path="messages" element={privatePage(<ChatListPage />)} />
           <Route path="notifications" element={privatePage(<NotificationsPage />)} />
           <Route path="saved-searches" element={privatePage(<SavedSearchesPage />)} />
+          <Route path="bookings" element={privatePage(<BookingsPage />)} />
 
           <Route path="*" element={<NotFoundPage />} />
         </Route>

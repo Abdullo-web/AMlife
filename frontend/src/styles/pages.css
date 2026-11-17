@@ -1178,3 +1178,74 @@
 .saved-search-main small { color: var(--muted); }
 .results-toolbar { gap: var(--space-3); }
 .results-toolbar > span:first-child { margin-right: auto; }
+
+/* ----- Запись к мастеру ----- */
+.booking-widget {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+
+.booking-days { display: flex; gap: var(--space-2); overflow-x: auto; padding-bottom: 4px; }
+
+.booking-day,
+.booking-slot {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.booking-day {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 64px;
+  padding: 6px 10px;
+}
+.booking-day small { color: var(--muted); text-transform: capitalize; }
+
+.booking-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: var(--space-2); }
+.booking-slot { padding: 8px 0; font-variant-numeric: tabular-nums; }
+
+.booking-day.is-active,
+.booking-slot.is-active { border-color: var(--primary); background: var(--primary); color: #fff; }
+.booking-day.is-active small { color: rgba(255, 255, 255, 0.8); }
+
+.booking-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.booking-card.is-cancelled { opacity: 0.6; }
+.booking-card-when { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.booking-card-when strong { text-transform: capitalize; }
+
+.badge-good { background: var(--success-bg); color: #18573a; }
+
+.check-row { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.check-row input { width: 18px; height: 18px; accent-color: var(--primary); }
+
+.schedule { display: flex; flex-direction: column; gap: 6px; }
+.schedule-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  min-height: 46px;
+}
+.schedule-row.is-off { opacity: 0.7; }
+.schedule-times { display: inline-flex; align-items: center; gap: 8px; }
+.schedule-times .input { width: 120px; }

@@ -15,6 +15,8 @@ class Notification(models.Model):
     VERIFICATION = 'verification'
     SAVED_SEARCH = 'saved_search'
     PRICE_DROP = 'price_drop'
+    BOOKING_NEW = 'booking_new'
+    BOOKING_STATUS = 'booking_status'
     VERBS = [
         (MESSAGE, 'Новое сообщение'),
         (POST_LIKE, 'Лайк поста'),
@@ -26,6 +28,8 @@ class Notification(models.Model):
         (VERIFICATION, 'Проверка продавца'),
         (SAVED_SEARCH, 'Новое по сохранённому поиску'),
         (PRICE_DROP, 'Снижение цены'),
+        (BOOKING_NEW, 'Новая запись'),
+        (BOOKING_STATUS, 'Изменение записи'),
     ]
 
     recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='notifications')

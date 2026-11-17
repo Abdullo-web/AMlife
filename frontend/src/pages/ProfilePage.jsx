@@ -9,6 +9,7 @@ import ServiceCard from '../components/cards/ServiceCard'
 import PostCard from '../components/cards/PostCard'
 import Reviews from '../components/Reviews'
 import StatsPanel from '../components/StatsPanel'
+import BookingWidget from '../components/BookingWidget'
 import ReportButton from '../components/ReportButton'
 import ConfirmButton from '../components/ui/ConfirmButton'
 import { EmptyState, ErrorState, PageLoader } from '../components/ui/Feedback'
@@ -174,6 +175,7 @@ export default function ProfilePage() {
                   </ConfirmButton>
                 ))}
               <ReportButton type="user" id={profile.user} size={null} />
+              {profile.account_type === 'master' && <BookingWidget masterId={profile.user} />}
             </>
           )}
         </div>

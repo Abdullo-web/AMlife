@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { BadgeCheck, Bell, CheckCheck, Heart, MessageCircle, MessageSquare, Search, Star, TrendingDown, UserPlus } from 'lucide-react'
+import { BadgeCheck, Bell, CalendarDays, CheckCheck, Heart, MessageCircle, MessageSquare, Search, Star, TrendingDown, UserPlus } from 'lucide-react'
 import Avatar from '../components/ui/Avatar'
 import Button from '../components/ui/Button'
 import Pagination from '../components/ui/Pagination'
@@ -22,6 +22,8 @@ const VERBS = {
   verification: { icon: BadgeCheck, text: '— проверка продавца', system: true },
   saved_search: { icon: Search, text: 'разместил(а) объявление по вашему поиску' },
   price_drop: { icon: TrendingDown, text: 'снизил(а) цену на товар из избранного' },
+  booking_new: { icon: CalendarDays, text: 'записался(-ась) к вам' },
+  booking_status: { icon: CalendarDays, text: '' },
 }
 
 const PAGE_SIZE = 30

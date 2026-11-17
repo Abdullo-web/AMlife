@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Bell, BellRing, Heart, MessageCircle, Plus, Menu, X, Package, Wrench, Newspaper, User,
+  Bell, BellRing, CalendarDays, Heart, MessageCircle, Plus, Menu, X, Package, Wrench, Newspaper, User,
   LayoutGrid, LogOut, Settings, Home,
 } from 'lucide-react'
 import Logo from './Logo'
@@ -103,6 +103,9 @@ function UserMenu({ user, onLogout }) {
           <Link to="/saved-searches" className="dropdown-item">
             <BellRing size={18} /> Мои поиски
           </Link>
+          <Link to="/bookings" className="dropdown-item">
+            <CalendarDays size={18} /> Записи
+          </Link>
           <Link to="/profile/edit" className="dropdown-item">
             <Settings size={18} /> Настройки профиля
           </Link>
@@ -181,6 +184,7 @@ function MobileMenu({ open, onClose, user, onLogout }) {
             <NavLink to="/my" className="drawer-link">Мои объявления</NavLink>
             <NavLink to="/favorites" className="drawer-link">Избранное</NavLink>
             <NavLink to="/saved-searches" className="drawer-link">Мои поиски</NavLink>
+            <NavLink to="/bookings" className="drawer-link">Записи</NavLink>
             <NavLink to="/profile/edit" className="drawer-link">Настройки профиля</NavLink>
             <button className="drawer-link" onClick={onLogout}>Выйти</button>
           </div>

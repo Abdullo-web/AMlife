@@ -8,6 +8,7 @@ import SellerCard from '../components/SellerCard'
 import Gallery from '../components/Gallery'
 import ListingSocial from '../components/ListingSocial'
 import ReportButton from '../components/ReportButton'
+import BookingWidget from '../components/BookingWidget'
 import Reviews from '../components/Reviews'
 import { ErrorState, PageLoader } from '../components/ui/Feedback'
 import { profilesApi, servicesApi } from '../api'
@@ -131,8 +132,8 @@ export default function ServiceDetailPage() {
               </div>
             ) : (
               <div className="detail-actions">
+                <BookingWidget masterId={service.owner_id} serviceId={service.id} />
                 <Button
-                  variant="primary"
                   size="lg"
                   icon={<MessageCircle size={20} />}
                   loading={starting}
