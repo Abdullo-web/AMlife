@@ -172,6 +172,7 @@ class MessageSerializer(serializers.ModelSerializer):
             'kind',
             'attachment',
             'duration',
+            'warning',
             'client_id',
             'is_read',
             'created_at',
@@ -180,6 +181,7 @@ class MessageSerializer(serializers.ModelSerializer):
             'kind',
             'attachment',
             'duration',
+            'warning',  # ставит сервер (moderation/fraud.py), не отправитель
             'id',
             'sender',
             'is_read',

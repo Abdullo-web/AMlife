@@ -66,3 +66,26 @@ class Block(models.Model):
 
     def __str__(self):
         return f'{self.blocker} заблокировал {self.blocked}'
+
+
+class FraudFlag(models.Model):
+    """Подозрительное объявление или сообщение (moderation/fraud.py) — проверяет администратор."""
+
+    NEW, OK, REMOVED = 'new', 'ok', 'removed'
+    STATUSES = [(NEW, 'На проверке'), (OK, 'Нарушения нет'), (REMOVED, 'Приняты меры')]
+
+    content_type = models.ForeignKey('contenttypes.ContentType', on_delete=models.CASCADE, verbose_name='тип')
+    object_id = models.PositiveBigIntegerField('id объекта')
+    target = GenericForeignKey('content_type', 'object_id')
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='+', verbose_name='автор')
+    reasons = models.JSONField('признаки', default=list)
+    score = models.PositiveSmallIntegerField('подозрительность, 0–100', default=0)
+    status = models.CharField('статус', max_length=10, choices=STATUSES, default=NEW, db_index=True)
+    created_at = models.DateTimeField('найдено', auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'подозрительное'
+        verbose_name_plural = 'подозрительное (защита от мошенников)'
+        ordering = ['-score', '-created_at']
+        indexes = [models.Index(fields=['content_type', 'object_id'], name='fraud_object_idx')]

@@ -411,6 +411,11 @@ export default function ChatThread({ conversationId, onActivity }) {
               {newDay && <div className="thread-day">{dayLabel(message.created_at)}</div>}
               <div className={`bubble-row ${mine ? 'is-mine' : ''} ${grouped ? 'is-grouped' : ''}`}>
                 <div className={`bubble ${message.failed ? 'is-failed' : ''} ${message.kind === 'image' ? 'is-media' : ''}`}>
+                  {message.warning && !mine && (
+                    <div className="bubble-warning" role="note">
+                      <AlertCircle size={14} /> {message.warning}
+                    </div>
+                  )}
                   {message.kind === 'image' && message.attachment && (
                     <a href={message.attachment} target="_blank" rel="noopener noreferrer" className="bubble-photo">
                       <img src={message.attachment} alt="Фото" loading="lazy" />

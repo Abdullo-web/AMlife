@@ -5,3 +5,6 @@ class ModerationConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'moderation'
     verbose_name = 'Модерация: жалобы и блокировки'
+
+    def ready(self):
+        from . import signals  # noqa: F401

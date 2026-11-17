@@ -58,6 +58,8 @@ class Message(models.Model):
     # Фото или голосовое: случайное имя файла, чтобы ссылку нельзя было угадать
     attachment = models.FileField(upload_to=chat_upload_to, blank=True)
     duration = models.PositiveSmallIntegerField(null=True, blank=True)  # длина голосового, секунд
+    # Предупреждение получателю: просят предоплату, номер карты и т.п. (moderation/fraud.py)
+    warning = models.CharField(max_length=300, blank=True)
     is_read = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -90,6 +92,9 @@ class Message(models.Model):
 
     def save(self, *args, **kwargs):
         is_new = self.pk is None
+        if is_new and self.text and not self.warning:
+            from moderation.fraud import message_warning
+            self.warning = message_warning(self.text)
         super().save(*args, **kwargs)
 
         # Новое сообщение "поднимает" переписку наверх списка чатов
@@ -149,6 +154,7 @@ class Message(models.Model):
             # Путь от корня сайта (/media/…): сайт открывает его через тот же адрес
             'attachment': self.attachment.url if self.attachment else None,
             'duration': self.duration,
+            'warning': self.warning,
             'conversation': self.conversation_id,
             'is_read': self.is_read,
             'created_at': timezone.localtime(self.created_at).isoformat(),
