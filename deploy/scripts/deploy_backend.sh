@@ -14,7 +14,7 @@ ENV_FILE=/etc/amlife/backend.env
 [ "$(id -u)" -eq 0 ] || { echo "Запустите через sudo"; exit 1; }
 
 as_amlife() {
-    sudo -u amlife bash -c "set -a; . $ENV_FILE; set +a; cd $APP; $*"
+    sudo -u amlife bash -c "set -a; . $ENV_FILE; set +a; cd $APP/backend; $*"
 }
 
 echo "1/7 Резервная копия базы и фото (без неё миграции не запускаем)"
@@ -28,7 +28,7 @@ else
 fi
 
 echo "3/7 Python-пакеты"
-sudo -u amlife "$VENV/bin/pip" install --quiet -r "$APP/requirements.txt"
+sudo -u amlife "$VENV/bin/pip" install --quiet -r "$APP/backend/requirements.txt"
 
 echo "4/7 Миграции: что будет применено"
 as_amlife "$VENV/bin/python manage.py showmigrations --plan" | grep '\[ \]' || echo "  новых миграций нет"

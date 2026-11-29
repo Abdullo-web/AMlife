@@ -42,10 +42,10 @@ cd /srv/amlife
 git clone <репозиторий> .            # или скопируйте проект
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r backend/requirements.txt
 ```
 
-`/srv/amlife/.env`:
+`/srv/amlife/backend/.env`:
 ```ini
 SECRET_KEY=<длинная случайная строка>
 DEBUG=False
@@ -61,6 +61,7 @@ DB_PORT=5432
 ```
 
 ```bash
+cd /srv/amlife/backend
 python manage.py migrate
 python manage.py collectstatic --noinput
 python manage.py createsuperuser
@@ -106,8 +107,8 @@ After=network.target redis-server.service
 
 [Service]
 User=www-data
-WorkingDirectory=/srv/amlife
-EnvironmentFile=/srv/amlife/.env
+WorkingDirectory=/srv/amlife/backend
+EnvironmentFile=/srv/amlife/backend/.env
 ExecStart=/srv/amlife/.venv/bin/daphne -b 127.0.0.1 -p 8001 --proxy-headers server.asgi:application
 Restart=always
 
@@ -123,8 +124,8 @@ After=network.target redis-server.service
 
 [Service]
 User=www-data
-WorkingDirectory=/srv/amlife
-EnvironmentFile=/srv/amlife/.env
+WorkingDirectory=/srv/amlife/backend
+EnvironmentFile=/srv/amlife/backend/.env
 ExecStart=/srv/amlife/.venv/bin/celery -A server worker -l info --concurrency=1
 Restart=always
 
@@ -215,10 +216,10 @@ sudo -u postgres createdb amlife -O amlife
 
 ```bash
 cd /srv/amlife
-set -a; . ./.env; set +a; deploy/scripts/backup.sh   # копия базы и фото перед обновлением
+set -a; . backend/.env; set +a; deploy/scripts/backup.sh   # копия базы и фото перед обновлением
 git pull
-source .venv/bin/activate && pip install -r requirements.txt
-python manage.py migrate && python manage.py collectstatic --noinput
+source .venv/bin/activate && pip install -r backend/requirements.txt
+cd backend && python manage.py migrate && python manage.py collectstatic --noinput && cd ..
 cd frontend && npm ci && npm run build && cd ..
 sudo systemctl restart amlife-gunicorn amlife-daphne amlife-celery
 ```
@@ -226,4 +227,4 @@ sudo systemctl restart amlife-gunicorn amlife-daphne amlife-celery
 ## 10. Резервные копии
 
 - База: каждую ночь `deploy/scripts/backup.sh` (таймер `amlife-backup`), формат `pg_dump -Fc`, копии старше 14 дней удаляются. Восстановление — `deploy/scripts/restore.sh`.
-- Папка `media/` — фото пользователей. Их нет в git, копируйте отдельно.
+- Папка `backend/media/` — фото пользователей. Их нет в git, копируйте отдельно.

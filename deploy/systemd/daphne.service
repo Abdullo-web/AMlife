@@ -11,7 +11,7 @@ Wants=postgresql.service redis-server.service
 Type=simple
 User=amlife
 Group=amlife
-WorkingDirectory=/srv/amlife/app
+WorkingDirectory=/srv/amlife/app/backend
 EnvironmentFile=/etc/amlife/backend.env
 
 # Слушает только 127.0.0.1 — снаружи доступ только через nginx.

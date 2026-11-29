@@ -22,9 +22,9 @@ frontend/dist/
 # Logs
 *.log
 
-# Демо-фото (Openverse/Wikimedia, авторы — demo/photos/credits.json)
-demo/photos/
-demo/photos_rejected/
+# Демо-фото (Openverse/Wikimedia, авторы — backend/demo/photos/credits.json)
+backend/demo/photos/
+backend/demo/photos_rejected/
 
 # Закрытые документы продавцов
 private_media/

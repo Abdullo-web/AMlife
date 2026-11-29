@@ -19,10 +19,15 @@ set -euo pipefail
 cd "$(dirname "$0")"
 ROOT="$(pwd)"
 VENV="$ROOT/.venv/bin"
+BACKEND="$ROOT/backend"
+FRONTEND="$ROOT/frontend"
 
 [ -x "$VENV/python" ] || { echo "Нет .venv. См. README.md → «Установка»."; exit 1; }
-[ -f "$ROOT/.env" ] || { echo "Нет .env. Скопируйте: cp .env.example .env и впишите DB_PASSWORD."; exit 1; }
-[ -d "$ROOT/frontend/node_modules" ] || { echo "Ставлю пакеты сайта (один раз)..."; (cd frontend && npm install); }
+[ -f "$BACKEND/.env" ] || { echo "Нет backend/.env. Скопируйте: cp backend/.env.example backend/.env и впишите DB_PASSWORD."; exit 1; }
+[ -d "$FRONTEND/node_modules" ] || { echo "Ставлю пакеты сайта (один раз)..."; (cd "$FRONTEND" && npm install); }
+
+# Django-команды запускаются из папки backend/
+cd "$BACKEND"
 
 echo "Проверка базы и Redis..."
 "$VENV/python" manage.py shell -v 0 -c "from django.db import connection; connection.ensure_connection()" \
@@ -52,7 +57,7 @@ run() {
 run api    "$VENV/gunicorn" -c server/gunicorn.conf.py --reload --access-logfile - server.wsgi:application
 run chat   "$VENV/daphne" -b 127.0.0.1 -p 8001 server.asgi:application
 run celery "$VENV/celery" -A server worker -l info --pool=solo
-run site   env WS_BACKEND_URL=http://127.0.0.1:8001 npm --prefix frontend run dev
+run site   env WS_BACKEND_URL=http://127.0.0.1:8001 npm --prefix "$FRONTEND" run dev
 
 sleep 3
 cat <<EOF

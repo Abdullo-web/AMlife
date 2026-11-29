@@ -6,6 +6,15 @@
 
 ```
 AMlife/
+├── backend/           весь Django (manage.py, requirements.txt, .env, media/)
+│   └── ... модули ниже; у каждого свои тесты в папке tests/
+├── frontend/          сайт на React (отдельный проект, свой README)
+├── deploy/            выкладка на сервер: nginx, systemd, скрипты
+├── docs/              документация
+├── backups/           резервные копии базы перед изменениями (не в git)
+└── run_local.sh       запуск всего проекта
+
+backend/
 ├── server/            настройки Django, urls, asgi (HTTP + WebSocket), celery.py
 │   ├── permissions.py     IsOwnerOrReadOnly, IsAdminOrReadOnly — общие права
 │   ├── pagination.py      по 20 записей, ?page=, ?page_size= (до 100)
@@ -18,15 +27,19 @@ AMlife/
 ├── catalog/           категории, товары, услуги, поиск по фото (CLIP), Celery-задачи
 ├── posts/             публикации, лайки, комментарии
 ├── chat/              переписки, сообщения, WebSocket (consumers.py), online (presence.py)
-├── frontend/          сайт на React (отдельный проект, свой README)
-├── docs/              документация
-└── backups/           резервные копии базы перед изменениями (не в git)
+├── bookings/          запись к мастеру
+├── stories/           сторис
+├── notifications/     уведомления
+├── moderation/        жалобы, защита от мошенников
+└── loadtest/          нагрузочный тест (locust)
 ```
+
+Пути к Python-файлам в документации указаны от папки `backend/`, и все команды `python manage.py …` выполняются из неё.
 
 Правила, которых держится код:
 - Владелец объекта (`owner`, `author`, `user`, `sender`) всегда берётся из токена в `perform_create`. Из JSON его подменить нельзя.
 - Изменять и удалять может только владелец или администратор (`server/permissions.py`).
-- Списки грузятся без N+1: `select_related`, `prefetch_related`, `annotate`. Это проверяет тест `server/test_performance.py`.
+- Списки грузятся без N+1: `select_related`, `prefetch_related`, `annotate`. Это проверяет тест `server/tests/test_performance.py`.
 - Ошибки в данных возвращаются как 400 с понятным текстом, а не 500.
 
 ## Настройки (`.env`)
@@ -61,9 +74,10 @@ Frontend: `frontend/.env` (`BACKEND_URL`, `VITE_API_BASE_URL`), см. [frontend/
 ## Тесты
 
 ```bash
-python manage.py test                     # все (около 150 тестов, ~1 минута)
+cd backend
+python manage.py test                     # все (349 тестов, около 2 минут)
 python manage.py test chat                # одно приложение
-python manage.py test catalog.test_image_search   # один файл
+python manage.py test catalog.tests.test_image_search   # один файл
 ```
 
 - Тестам нужен запущенный Redis. Они используют базы `/14` и `/15`, а не рабочие `/0–/2`.
@@ -101,7 +115,7 @@ DB_NAME=amlife_load DEBUG=False SECURE_SSL_REDIRECT=False THROTTLE_ENABLED=False
   gunicorn -c server/gunicorn.conf.py --bind 127.0.0.1:8010 server.wsgi:application
 
 # Окно 2: 1000 посетителей, 45 секунд (или без --headless — графики на http://localhost:8089)
-pip install -r requirements-dev.txt
+pip install -r requirements-dev.txt     # из папки backend/
 locust -f loadtest/locustfile.py --host http://127.0.0.1:8010 --headless -u 1000 -r 100 -t 45s
 ```
 

@@ -11,13 +11,13 @@ Wants=postgresql.service redis-server.service
 Type=simple
 User=amlife
 Group=amlife
-WorkingDirectory=/srv/amlife/app
+WorkingDirectory=/srv/amlife/app/backend
 EnvironmentFile=/etc/amlife/backend.env
 
 # Слушает только 127.0.0.1 — снаружи доступ только через nginx.
 # --proxy-headers: настоящий IP клиента из X-Forwarded-For
 ExecStart=/srv/amlife/venv/bin/gunicorn \
-    -c /srv/amlife/app/server/gunicorn.conf.py \
+    -c /srv/amlife/app/backend/server/gunicorn.conf.py \
     server.wsgi:application
 # Плавный перезапуск без обрыва запросов: sudo systemctl reload amlife-gunicorn
 ExecReload=/bin/kill -s HUP $MAINPID

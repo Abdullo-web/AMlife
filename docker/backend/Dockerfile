@@ -1,5 +1,6 @@
 # Образ backend: Django + Daphne (HTTP и WebSocket) и Celery worker.
 # Собирается из корня проекта: docker compose -f docker/compose.yml build
+# (из корня — чтобы взять и backend/, и docker/backend/entrypoint.sh)
 # Базовый образ можно взять из зеркала, если Docker Hub медленный:
 #   PYTHON_IMAGE=mirror.gcr.io/library/python:3.13-slim
 ARG PYTHON_IMAGE=python:3.13-slim
@@ -18,7 +19,7 @@ RUN apt-get update \
 
 WORKDIR /app
 
-COPY requirements.txt .
+COPY backend/requirements.txt .
 RUN pip install -r requirements.txt
 
 # Работаем не от root. Папки создаём сразу с нужным владельцем,
@@ -35,9 +36,11 @@ hf_hub_download('Xenova/clip-vit-base-patch32', 'onnx/vision_model_quantized.onn
 # Дальше — только модель с диска, без обращений в интернет
 ENV HF_HUB_OFFLINE=1
 
-COPY --chown=amlife:amlife . .
+# Код Django лежит в папке backend/ проекта → в образе это /app
+COPY --chown=amlife:amlife backend/ .
+COPY docker/backend/entrypoint.sh /usr/local/bin/amlife-entrypoint
 
 
 EXPOSE 8000
-ENTRYPOINT ["/app/docker/backend/entrypoint.sh"]
+ENTRYPOINT ["/usr/local/bin/amlife-entrypoint"]
 CMD ["daphne", "--bind", "0.0.0.0", "--port", "8000", "--proxy-headers", "server.asgi:application"]

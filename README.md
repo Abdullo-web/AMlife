@@ -11,6 +11,24 @@ Marketplace для Душанбе: магазины продают товары,
 | База | PostgreSQL 17 (пул соединений, индексы под списки, pg_trgm для поиска) |
 | Кеш и защита | Redis: готовые ответы каталога, лимиты запросов (throttling) |
 
+## Структура
+
+```
+AMlife/
+├── backend/        Django: API, чат, Celery (manage.py, requirements.txt, .env)
+│   ├── server/     настройки проекта
+│   ├── accounts/ profiles/ catalog/ chat/ bookings/
+│   ├── posts/ stories/ notifications/ moderation/
+│   │   └── tests/  тесты модуля
+│   └── media/      загруженные фото (не в git)
+├── frontend/       сайт на React (Vite)
+├── deploy/         выкладка на сервер: nginx, systemd, скрипты
+├── docs/           документация
+└── run_local.sh    запуск всего проекта одной командой
+```
+
+Python-окружение `.venv` лежит в корне проекта, все Django-команды выполняются из папки `backend/`.
+
 ## Быстрый старт
 
 Нужны: **Python 3.13**, **Node.js 20+**, **Redis**, **PostgreSQL 17**. На macOS: `brew install python node redis postgresql@17`.
@@ -23,7 +41,8 @@ cd ~/Desktop/AMlife
 # Python-окружение и пакеты
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r backend/requirements.txt
+cd backend
 
 # База данных PostgreSQL (запустится и после перезагрузки компьютера)
 brew services start postgresql@17
@@ -35,7 +54,7 @@ python manage.py migrate
 python manage.py createsuperuser
 
 # Frontend
-cd frontend && npm install && cd ..
+cd ../frontend && npm install && cd ..
 
 # Redis (запустится и после перезагрузки компьютера)
 brew services start redis
@@ -69,6 +88,7 @@ cd ~/Desktop/AMlife
 ```bash
 cd ~/Desktop/AMlife
 source .venv/bin/activate
+cd backend
 python manage.py runserver
 ```
 `runserver` работает через Daphne (он в `INSTALLED_APPS`), поэтому и HTTP, и WebSocket доступны сразу.
@@ -77,6 +97,7 @@ python manage.py runserver
 ```bash
 cd ~/Desktop/AMlife
 source .venv/bin/activate
+cd backend
 celery -A server worker -l info --pool=solo
 ```
 
@@ -105,13 +126,15 @@ npm run dev
 ## Проверка, что всё работает
 
 ```bash
+cd ~/Desktop/AMlife
 source .venv/bin/activate
+cd backend
 
 python manage.py check               # настройки Django
 python manage.py check_services      # Redis, Channels, Celery worker, CLIP
 python manage.py test                # все тесты backend (нужен запущенный Redis)
 
-cd frontend && npm run build         # сборка сайта без ошибок
+cd ../frontend && npm run build      # сборка сайта без ошибок
 ```
 
 ### Как проверить поиск по фото

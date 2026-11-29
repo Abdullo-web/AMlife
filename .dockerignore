@@ -1,18 +1,24 @@
-# Что не попадает в образ backend
+# Что не попадает в образ backend (сборка из корня проекта).
+# В образ копируются только backend/ и docker/backend/entrypoint.sh,
+# остальное исключаем, чтобы сборка не отправляла лишнее в Docker.
 .git
 .venv
 **/__pycache__
-*.pyc
-.env
-.env.*
-!.env.example
-db.sqlite3
-media/
-staticfiles/
-backups/
+**/*.pyc
+**/.env
+**/.env.*
+!**/.env.example
+**/*.log
+**/.DS_Store
+
 frontend/
 docs/
-*.log
-.DS_Store
+deploy/
+backups/
+docker/.env*
 
-demo/
+backend/media/
+backend/private_media/
+backend/staticfiles/
+backend/demo/
+backend/db.sqlite3

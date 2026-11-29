@@ -16,7 +16,7 @@ fail() { echo "  ОШИБКА $1"; FAILED=$((FAILED + 1)); }
 warn() { echo "  ВНИМАНИЕ $1"; }
 
 as_amlife() {
-    sudo -u amlife bash -c "set -a; . $ENV_FILE; set +a; cd $APP; $*"
+    sudo -u amlife bash -c "set -a; . $ENV_FILE; set +a; cd $APP/backend; $*"
 }
 
 echo "Файл настроек"

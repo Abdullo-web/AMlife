@@ -7,7 +7,7 @@ from rest_framework.test import APITestCase
 
 from catalog.models import Category, Product
 from chat.models import Conversation, Message
-from chat.tests import WebSocketTestMixin
+from chat.tests.test_main import WebSocketTestMixin
 from moderation.admin import ReportAdmin
 from moderation.models import Block, Report
 from posts.models import Post

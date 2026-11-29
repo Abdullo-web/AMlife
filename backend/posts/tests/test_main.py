@@ -1,7 +1,7 @@
 from rest_framework.test import APITestCase
 
 from server.test_utils import create_user, auth_client, make_image, temp_media
-from .models import Post, Like, Comment
+from posts.models import Post, Like, Comment
 
 
 @temp_media

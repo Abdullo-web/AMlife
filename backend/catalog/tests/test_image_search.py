@@ -20,9 +20,9 @@ from posts.models import Post
 from server.test_utils import (
     EagerCeleryMixin, create_user, auth_client, make_image, temp_media,
 )
-from . import image_search
-from .image_search import ModelNotLoadedError, update_object_embedding
-from .models import Category, Product, Service, ImageEmbeddingModel
+from catalog import image_search
+from catalog.image_search import ModelNotLoadedError, update_object_embedding
+from catalog.models import Category, Product, Service, ImageEmbeddingModel
 
 
 READY = ImageEmbeddingModel.EMBEDDING_READY

@@ -4,7 +4,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from rest_framework.test import APITestCase
 
 from server.test_utils import create_user, auth_client, make_image, temp_media
-from .models import Category, Product, Service
+from catalog.models import Category, Product, Service
 
 
 class CategoryTests(APITestCase):

@@ -11,8 +11,8 @@ from rest_framework_simplejwt.tokens import AccessToken
 from server.test_utils import (
     create_user, auth_client, in_memory_channels, redis_channels, flush_test_redis,
 )
-from . import presence
-from .models import Conversation, Message
+from chat import presence
+from chat.models import Conversation, Message
 
 
 def start_conversation(user, other):
