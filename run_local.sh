@@ -35,6 +35,20 @@ echo "Проверка базы и Redis..."
 redis-cli ping > /dev/null 2>&1 || { echo "Redis не отвечает: brew services start redis"; exit 1; }
 "$VENV/python" manage.py migrate --noinput -v 0
 
+# Порт API: 8000, а если он занят (например, Docker Desktop) — первый свободный с 8002.
+# Можно задать вручную: API_PORT=8005 ./run_local.sh
+port_busy() { lsof -nP -iTCP:"$1" -sTCP:LISTEN > /dev/null 2>&1; }
+if [ -z "${API_PORT:-}" ]; then
+    API_PORT=8000
+    if port_busy 8000; then
+        API_PORT=8002
+        while port_busy "$API_PORT"; do API_PORT=$((API_PORT + 1)); done
+        echo "Порт 8000 занят другой программой — API будет на порту $API_PORT"
+    fi
+fi
+port_busy 8001 && { echo "Порт 8001 (чат) занят. Возможно, AMlife уже запущен в другом окне — остановите его (Ctrl+C)."; exit 1; }
+port_busy 5173 && { echo "Порт 5173 (сайт) занят. Возможно, AMlife уже запущен в другом окне — остановите его (Ctrl+C)."; exit 1; }
+
 # Остановка: сигнал всей группе процессов скрипта — вместе с процессами
 # Gunicorn, Daphne, Celery и Vite (у них свои дочерние процессы)
 stop() {
@@ -54,10 +68,10 @@ run() {
 }
 
 # --reload: после изменения .py-файла Gunicorn перезапускается сам
-run api    "$VENV/gunicorn" -c server/gunicorn.conf.py --reload --access-logfile - server.wsgi:application
+run api    env GUNICORN_BIND="127.0.0.1:$API_PORT" "$VENV/gunicorn" -c server/gunicorn.conf.py --reload --access-logfile - server.wsgi:application
 run chat   "$VENV/daphne" -b 127.0.0.1 -p 8001 server.asgi:application
 run celery "$VENV/celery" -A server worker -l info --pool=solo
-run site   env WS_BACKEND_URL=http://127.0.0.1:8001 npm --prefix "$FRONTEND" run dev
+run site   env BACKEND_URL="http://127.0.0.1:$API_PORT" WS_BACKEND_URL=http://127.0.0.1:8001 npm --prefix "$FRONTEND" run dev
 
 sleep 3
 cat <<EOF
@@ -66,8 +80,8 @@ cat <<EOF
    AMlife запущен
 
    Сайт:      http://localhost:5173
-   Админка:   http://127.0.0.1:8000/admin/
-   Swagger:   http://127.0.0.1:8000/swagger/
+   Админка:   http://127.0.0.1:$API_PORT/admin/
+   Swagger:   http://127.0.0.1:$API_PORT/swagger/
 
    Остановить: Ctrl+C
   ==========================================================
